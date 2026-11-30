@@ -252,6 +252,7 @@ details .body ul{margin:4px 0 8px 18px;padding:0}
       <label>Breakdown (lower level) <select id="tLvl2"></select></label>
       <button type="button" class="btn" id="tExpand">Expand all</button>
       <button type="button" class="btn" id="tCollapse">Collapse all</button>
+      <button type="button" class="btn" id="tCsv" title="Download this table, with the current filters, levels, sort and comparison, as a CSV file (opens in Excel / Google Sheets)" style="background:#14365f;color:#fff;border-color:#14365f">⬇ Download CSV</button>
       <label class="chk" title="Google E-KYC / E-Sign exist only per campaign. Below campaign level they are split by share of installs and marked est."><input type="checkbox" id="gEst"> Estimate Google E-KYC / E-Sign below campaign level</label>
     </div>
     <div class="srcnote hide" id="tblSrc"></div>
@@ -1080,6 +1081,75 @@ const TLEVELS = [   // [key, label, ad-level only]
 ];
 const TSHORT = { Campaign: 'Campaign', Channel: 'Channel', Group: 'Ad set / Ad group', Ad: 'Creative / Ad', Platform: 'Platform', Placement: 'Placement / Network' };
 const tblOpen = new Set(); let tblAllOpen = true;
+let TBL_LAST = null;   // last rendered table (used by the CSV download)
+
+/* ---------- CSV download of the bottom table (exactly what the settings show; all groups expanded) ---------- */
+function csvVal(v, fmt) {
+  if (bad(v)) return '';
+  if (fmt === 'rate') return (RATIO_DISPLAY === 'percent' ? (v * 100).toFixed(2) + '%' : v.toFixed(RATIO_DECIMALS));
+  if (fmt === 'money') return v.toFixed(2);
+  if (fmt === 'unit') return v.toFixed(2);
+  return String(Math.round(v * 100) / 100);
+}
+function csvCell(x) {
+  const t = x == null ? '' : String(x);
+  return /[",\n\r]/.test(t) || /^\s|\s$/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+function downloadTableCSV() {
+  const T = TBL_LAST;
+  if (!T) return;
+  const unitOf = m => (m[2] === 'money' || m[2] === 'unit') ? ' (₹)' : '';
+  const L1n = TSHORT[T.L1], L2n = T.L2 ? TSHORT[T.L2] : null;
+  const fil = [];
+  fil.push(T.f.chans.size ? 'Channels: ' + [...T.f.chans].join(', ') : 'Channels: All');
+  fil.push(T.f.camps.size ? 'Campaigns: ' + [...T.f.camps].join('; ') : 'Campaigns: All');
+  const out = [];
+  out.push(['Ventura · Paid Media Performance']);
+  out.push(['Table', L1n + (L2n ? ' > ' + L2n : '')]);
+  out.push(['Selected period', rangeLbl(T.cur)]);
+  out.push(['Comparison period', T.cmp ? rangeLbl(T.cmp) : 'Off']);
+  out.push(['Filters', fil.join(' | ')]);
+  out.push(['Source', T.adLevel ? 'Ad-level tabs (' + ((DETAIL.Meta && DETAIL.Meta.sheetName) || 'META Placements') + ', ' + ((DETAIL.Google && DETAIL.Google.sheetName) || 'GOOGLE Networks') + ')' : 'Overall tab']);
+  const estOn = T.adLevel && GEST && $('gEst').checked;
+  if (estOn) out.push(['Note', 'Google E-KYC / E-Sign below campaign level are ESTIMATES (campaign-day totals from Overall split by share of installs); see the "Estimated" column']);
+  out.push(['Sorted by', (T.sk === 'Name' ? L1n : T.sk === 'Channel' ? 'Channel' : (mDef(T.sk) || [T.sk])[0]) + (T.sd < 0 ? ' (high to low)' : ' (low to high)')]);
+  out.push(['Downloaded', new Date().toLocaleString('en-IN', { timeZone: SHEET_TZ }) + ' IST']);
+  out.push([]);
+  // header
+  const head = ['Row type', L1n].concat(L2n ? [L2n] : []).concat(['Channel']);
+  T.MET.forEach(m => {
+    const n = m[0] + unitOf(m);
+    if (T.cmp) head.push(n + ' – selected', n + ' – comparison', m[0] + ' – % change');
+    else head.push(n);
+  });
+  if (estOn) head.push('Estimated');
+  out.push(head);
+  const line = (type, n1, n2, ch, a, b, est) => {
+    const r = [type, n1].concat(L2n ? [n2] : []).concat([ch]);
+    T.MET.forEach(m => {
+      const v = a[m[1]];
+      if (T.cmp) {
+        const w = b ? b[m[1]] : null;
+        const pc = (!bad(v) && !bad(w) && w !== 0) ? ((v / w - 1) * 100).toFixed(1) + '%' : '';
+        r.push(csvVal(v, m[2]), csvVal(w, m[2]), pc);
+      } else r.push(csvVal(v, m[2]));
+    });
+    if (estOn) r.push(est ? 'Yes (Google E-KYC / E-Sign)' : '');
+    out.push(r);
+  };
+  T.parents.forEach(p => {
+    line(L2n ? 'Group' : 'Row', p.k, L2n ? '(all)' : null, p.ch, p.a, p.b, hasEst(p.cr) || hasEst(p.pr));
+    if (L2n) p.kids.forEach(x => line('Breakdown', p.k, x.k, x.ch, x.a, x.b, hasEst(x.cr) || hasEst(x.pr)));
+  });
+  line('Total', 'Total (' + T.parents.length + ')', L2n ? '' : null, '', T.tot, T.ptot, T.estCur || T.estCmp);
+  const csv = '\uFEFF' + out.map(r => r.map(csvCell).join(',')).join('\r\n');   // BOM so Excel shows ₹ and names correctly
+  const name = ('Ventura_' + L1n + (L2n ? '_by_' + L2n : '') + '_' + T.cur[0] + '_to_' + T.cur[1] + (T.cmp ? '_vs_' + T.cmp[0] + '_to_' + T.cmp[1] : '') + '.csv').replace(/[^A-Za-z0-9_.\-]+/g, '_');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
 function fillLevelSelects() {
   const a = $('tLvl1'), b = $('tLvl2'), v1 = a.value || 'Campaign', v2 = b.value || 'none';
   a.innerHTML = TLEVELS.map(l => '<option value="' + l[0] + '">' + l[1] + '</option>').join('');
@@ -1131,6 +1201,7 @@ function renderTable(cur, cmp, f) {
   });
   h += '</tbody><tfoot><tr><td>Total (' + parents.length + ' ' + TSHORT[L1].toLowerCase() + (parents.length === 1 ? '' : 's') + ')</td><td></td>' + COLS.slice(2).map(c => cell(c, tot, ptot, hasEst(curRows), hasEst(cmpRows))).join('') + '</tr></tfoot>';
   $('tbl').innerHTML = h;
+  TBL_LAST = { L1, L2, MET, parents, tot, ptot, cur, cmp, f, adLevel, estCur: hasEst(curRows), estCmp: hasEst(cmpRows), sk, sd };
   $('tbl').classList.toggle('cmpmode', !!cmp);
   $('tblTitle').textContent = TSHORT[L1] + (L2 ? ' › ' + TSHORT[L2] : '') + ' table';
   $('tExpand').classList.toggle('hide', !L2); $('tCollapse').classList.toggle('hide', !L2);
@@ -1320,6 +1391,7 @@ async function loadSharedData() {
   $('gEst').onchange = () => { applyGoogleEst(); if (CD.length) render(); };
   $('tLvl1').onchange = () => { fillLevelSelects(); tblOpen.clear(); tblAllOpen = true; if (CD.length) render(); };
   $('tLvl2').onchange = () => { tblOpen.clear(); tblAllOpen = true; if (CD.length) render(); };
+  $('tCsv').onclick = downloadTableCSV;
   $('tExpand').onclick = () => { tblOpen.clear(); tblAllOpen = true; if (CD.length) render(); };
   $('tCollapse').onclick = () => { tblOpen.clear(); tblAllOpen = false; if (CD.length) render(); };
   $('reset').onclick = resetAll;
