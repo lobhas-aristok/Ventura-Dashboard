@@ -207,7 +207,7 @@ details .body ul{margin:4px 0 8px 18px;padding:0}
     </div>
     <div class="legend cmpLegend hide"><span><i style="background:var(--cur)"></i>Selected period</span><span><i style="background:var(--cmp)"></i>Comparison period</span></div>
     <div id="funnel"></div>
-    <div class="note" style="margin-top:8px">Click a stage to rank the distribution chart and table by that metric. Installs, E-KYCs, E-Signs, Leads and Account Opens are counted on the day they happen, so stages are not a strict single-user path.</div>
+    <div class="note" style="margin-top:8px">Click a stage to rank the distribution chart and table by that metric. Installs, Leads and Account Opens are counted on the day they happen, so stages are not a strict single-user path.</div>
   </div>
 
   <div class="card panel" id="pTrend">
@@ -224,7 +224,7 @@ details .body ul{margin:4px 0 8px 18px;padding:0}
 
   <div class="card panel" id="pDist">
     <h3>Distribution</h3>
-    <div class="ctl">View by: <select id="viewBy"><option value="campaign">Campaign name</option><option value="channel">Channel</option><option value="day">Date</option><optgroup label="Meta ad level (Cost / Impressions / Clicks only)"><option value="metaAdsets">Ad set (Meta)</option><option value="metaAds">Creative / Ad (Meta)</option><option value="metaPlacements">Placement (Meta)</option></optgroup><optgroup label="Google ad level (Cost / Impressions / Clicks only)"><option value="googleAdgroups">Ad group (Google)</option><option value="googleAds">Creative / Ad (Google)</option><option value="googleNetwork">Network (Google)</option></optgroup></select>
+    <div class="ctl">View by: <select id="viewBy"><option value="campaign">Campaign name</option><option value="channel">Channel</option><option value="day">Date</option><optgroup label="Meta ad level"><option value="metaAdsets">Ad set (Meta)</option><option value="metaAds">Creative / Ad (Meta)</option><option value="metaPlatforms">Platform (Meta)</option><option value="metaPlacements">Placement (Meta)</option></optgroup><optgroup label="Google (no ad group / ad data)"><option value="googleNetwork">Network (Google)</option></optgroup></select>
       Metric: <select id="distMetric"></select></div>
     <div class="legend cmpLegend hide"><span><i style="background:var(--cur)"></i>Selected period</span><span><i style="background:var(--cmp)"></i>Comparison period</span></div>
     <div class="dscroll" id="dScroll"><div class="dinner" id="dInner"><canvas id="cD"></canvas></div></div>
@@ -253,7 +253,7 @@ details .body ul{margin:4px 0 8px 18px;padding:0}
       <button type="button" class="btn" id="tExpand">Expand all</button>
       <button type="button" class="btn" id="tCollapse">Collapse all</button>
       <button type="button" class="btn" id="tCsv" title="Download this table, with the current filters, levels, sort and comparison, as a CSV file (opens in Excel / Google Sheets)" style="background:#14365f;color:#fff;border-color:#14365f">⬇ Download CSV</button>
-      <label class="chk" title="Google E-KYC / E-Sign exist only per campaign. Below campaign level they are split by share of installs and marked est."><input type="checkbox" id="gEst"> Estimate Google E-KYC / E-Sign below campaign level</label>
+      <label class="chk" title="Google Leads / AO exist only per campaign. Below campaign level they are split by share of installs and marked est."><input type="checkbox" id="gEst"> Estimate Google Leads / AO by network</label>
     </div>
     <div class="srcnote hide" id="tblSrc"></div>
     <div class="note" style="text-align:center;margin-bottom:6px" id="tblNote">Click a column to sort. Click a row to add or remove that campaign from the selection.</div>
@@ -288,8 +288,8 @@ const DATA_URL ='https://script.google.com/macros/s/AKfycbyMzGwetuUPz0Jklv-xOirQ
 /* Timezone of the Google Sheet. Date cells sent as full timestamps (e.g. 2026-11-04T18:30:00.000Z)
    are converted to this timezone first, so IST midnight is never read as the previous day. */
 const SHEET_TZ = 'Asia/Kolkata';
-/* Google E-KYC / E-Sign exist only per campaign per day (Overall tab). Below campaign level they are ESTIMATED:
-   each campaign-day's E-KYC / E-Sign is split across its ad groups / ads / networks by their share of installs
+/* Google Leads / AO exist only per campaign per day (Overall tab). By network they are ESTIMATED:
+   each campaign-day's Leads / AO are split across its networks by their share of installs
    (falls back to clicks, then cost, if a campaign-day has no installs). Estimated values are marked "est.".
    true = estimates shown when the page opens; the checkbox above the table switches them on/off. */
 const GOOGLE_EST_DEFAULT = true;
@@ -301,14 +301,11 @@ const RATIO_DECIMALS = 2;
 /* Exact header names in row 1 of the sheet tab. */
 const COL = {
   day: 'Day', campaign: 'Campaign Name', channel: 'Channel',
-  impressions: 'Impressions', clicks: 'Clicks', spend: 'Amount Spent', installs: 'Installs', ekyc: 'E-KYC', esign: 'E-Sign'
+  impressions: 'Impressions', clicks: 'Clicks', spend: 'Amount Spent', installs: 'Installs', leads: 'Leads', ao: 'Account Open'
 };
 /* ===================================================================================== */
 
 const REQUIRED = Object.values(COL);
-/* Second file ("Overall" tab of the Leads / Account Open file). Only Leads and Account Open are taken from it;
-   Impressions, Clicks, Amount Spent and Installs always come from the first file, so cost is never double-counted. */
-const COL2 = { day: 'Day', campaign: 'Campaign Name', channel: 'Channel', leads: 'Leads', ao: 'Account Open' };
 const DIRECT = 'Direct';   // channel with no spend by design (people who saw the ads but came to the platform directly)
 const UNMAPPED = '(unmapped)', BLANKNAME = '(blank campaign name)';
 
@@ -403,7 +400,7 @@ function ingest(table, srcName){
     if (!day) {
       const raw = g(r, COL.day);
       const empty = raw == null || String(raw).trim() === '';
-      const hasNumbers = [COL.impressions, COL.clicks, COL.spend, COL.installs, COL.ekyc, COL.esign].some(c => { const x = g(r, c); return x !== '' && x != null && Number(String(x).replace(/[,₹\s]/g, '')) !== 0; });
+      const hasNumbers = [COL.impressions, COL.clicks, COL.spend, COL.installs, COL.leads, COL.ao].some(c => { const x = g(r, c); return x !== '' && x != null && Number(String(x).replace(/[,₹\s]/g, '')) !== 0; });
       if (empty && !hasNumbers) { M.skippedBlank++; continue; }       // genuinely empty row
       M.skippedDate++;
       if (M.skippedSamples.length < 6) M.skippedSamples.push(String(raw));
@@ -415,12 +412,12 @@ function ingest(table, srcName){
       Day: day, Campaign: name || BLANKNAME,
       Channel: ch && ch !== '#ERR' ? ch : UNMAPPED,
       Impressions: numOf(g(r, COL.impressions), COL.impressions), Clicks: numOf(g(r, COL.clicks), COL.clicks), Spend: numOf(g(r, COL.spend), COL.spend),
-      Installs: numOf(g(r, COL.installs), COL.installs), EKYC: numOf(g(r, COL.ekyc), COL.ekyc), ESign: numOf(g(r, COL.esign), COL.esign), Leads: 0, AO: 0
+      Installs: numOf(g(r, COL.installs), COL.installs), Leads: numOf(g(r, COL.leads), COL.leads), AO: numOf(g(r, COL.ao), COL.ao)
     };
     if (!name) M.blankName++;
     if (rec.Channel === UNMAPPED) { M.unmappedRows++; if (name) M.unmappedCampaigns.add(name); }
     if (ch === '#ERR') M.errRows++;
-    if (rec.Channel !== DIRECT && rec.Spend === 0 && (rec.Installs + rec.EKYC + rec.ESign) > 0) { M.zeroSpendConv++; M.zeroSpendConvByCh[rec.Channel] = (M.zeroSpendConvByCh[rec.Channel] || 0) + 1; }
+    if (rec.Channel !== DIRECT && rec.Spend === 0 && (rec.Installs + rec.Leads + rec.AO) > 0) { M.zeroSpendConv++; M.zeroSpendConvByCh[rec.Channel] = (M.zeroSpendConvByCh[rec.Channel] || 0) + 1; }
     const k = day + '|' + rec.Channel + '|' + rec.Campaign; if (seen[k]) dupKeys.add(k); seen[k] = 1;
     rows.push(rec);
   }
@@ -432,57 +429,9 @@ function ingest(table, srcName){
   M.totals = agg(rows);
   const byCh = {}; rows.forEach(r => byCh[r.Channel] = (byCh[r.Channel] || 0) + r.Spend);
   M.byChannel = byCh; M.unmappedCampaigns = [...M.unmappedCampaigns].sort();
-  const byMonth = {}; rows.forEach(r => { const k = r.Day.slice(0, 7); (byMonth[k] = byMonth[k] || { rows: 0, Spend: 0, Installs: 0, EKYC: 0, ESign: 0, days: new Set() }); const b = byMonth[k]; b.rows++; b.Spend += r.Spend; b.Installs += r.Installs; b.EKYC += r.EKYC; b.ESign += r.ESign; b.days.add(r.Day); });
+  const byMonth = {}; rows.forEach(r => { const k = r.Day.slice(0, 7); (byMonth[k] = byMonth[k] || { rows: 0, Spend: 0, Installs: 0, Leads: 0, AO: 0, days: new Set() }); const b = byMonth[k]; b.rows++; b.Spend += r.Spend; b.Installs += r.Installs; b.Leads += r.Leads; b.AO += r.AO; b.days.add(r.Day); });
   M.byMonth = byMonth;
   return { rows, meta: M };
-}
-
-/* ---------- second file: Leads + Account Open, merged by Day + Campaign + Channel ---------- */
-function mergeSecond(model, table, srcName) {
-  const M = model.meta, rows = model.rows;
-  const S = { connected: true, srcName: srcName, rows: 0, matched: 0, added: 0, outOfRange: 0, outSamples: [], skippedDate: 0, skippedSamples: [], nonNumeric: 0, nonNumericSamples: [], dups: 0 };
-  M.second = S;
-  const idx = {}; table.headers.forEach((h, i) => idx[String(h).trim()] = i);
-  const missing = Object.values(COL2).filter(c => !(c in idx));
-  if (missing.length) { S.error = 'Second file is missing these columns: ' + missing.join(', ') + '. Leads and Account Open are not included.'; return; }
-  const g = (r, n) => r[idx[n]];
-  const det = detectDateOrder(table.rows.map(r => r[idx[COL2.day]])); DATE_ORDER = det.order;
-  const numOf = v => {
-    if (v == null || v === '') return 0;
-    if (typeof v === 'number') return v;
-    const t = String(v).replace(/[,₹\s]/g, '');
-    if (t === '' || t === '-') return 0;
-    const f = Number(t);
-    if (isFinite(f)) return f;
-    S.nonNumeric++; if (S.nonNumericSamples.length < 4) S.nonNumericSamples.push(String(v)); return 0;
-  };
-  const dimOf = v => { if (v == null) return null; const t = String(v).trim(); return t === '' || t === '-' || t.charAt(0) === '#' ? null : t; };
-  const agg2 = {}, seen = {};
-  for (const r of table.rows) {
-    const raw = g(r, COL2.day), day = toISO(raw);
-    const L = numOf(g(r, COL2.leads)), A = numOf(g(r, COL2.ao));
-    if (!day) { if ((raw == null || String(raw).trim() === '') && !L && !A) continue; S.skippedDate++; if (S.skippedSamples.length < 6) S.skippedSamples.push(String(raw)); continue; }
-    const camp = dimOf(g(r, COL2.campaign)) || BLANKNAME, ch = dimOf(g(r, COL2.channel)) || UNMAPPED;
-    const k = day + '|' + ch + '|' + camp;
-    if (seen[k]) S.dups++; seen[k] = 1;
-    (agg2[k] = agg2[k] || { Day: day, Campaign: camp, Channel: ch, Leads: 0, AO: 0 }); agg2[k].Leads += L; agg2[k].AO += A;
-    S.rows++;
-  }
-  const byKey = {}; rows.forEach(r => { byKey[r.Day + '|' + r.Channel + '|' + r.Campaign] = r; });
-  Object.keys(agg2).forEach(k => {
-    const x = agg2[k], hit = byKey[k];
-    if (hit) { hit.Leads += x.Leads; hit.AO += x.AO; S.matched++; return; }
-    if (x.Day < M.dateMin || x.Day > M.dateMax) {       // outside the first file's dates: not shown, flagged
-      if (x.Leads || x.AO) { S.outOfRange++; if (S.outSamples.length < 5) S.outSamples.push(lblFull(x.Day) + ' · ' + x.Campaign); }
-      return;
-    }
-    rows.push({ Day: x.Day, Campaign: x.Campaign, Channel: x.Channel, Impressions: 0, Clicks: 0, Spend: 0, Installs: 0, EKYC: 0, ESign: 0, Leads: x.Leads, AO: x.AO });
-    S.added++;
-  });
-  rows.sort((a, b) => a.Day < b.Day ? -1 : a.Day > b.Day ? 1 : 0);
-  M.rows = rows.length; M.campaigns = new Set(rows.map(r => r.Campaign)).size; M.totals = agg(rows);
-  const byMonth = {}; rows.forEach(r => { const k = r.Day.slice(0, 7); (byMonth[k] = byMonth[k] || { rows: 0, Spend: 0, Installs: 0, EKYC: 0, ESign: 0, Leads: 0, AO: 0, days: new Set() }); const b = byMonth[k]; b.rows++; b.Spend += r.Spend; b.Installs += r.Installs; b.EKYC += r.EKYC; b.ESign += r.ESign; b.Leads += r.Leads; b.AO += r.AO; b.days.add(r.Day); });
-  M.byMonth = byMonth;
 }
 
 /* ---------- date range engine ---------- */
@@ -524,7 +473,7 @@ function pick(range, f, opts) {
     (opts.ignoreChannel || !f.chans.size || f.chans.has(r.Channel)) &&
     (opts.ignoreCamps || !f.camps.size || f.camps.has(r.Campaign)));
 }
-const BASE = ['Spend','Impressions','Clicks','Installs','EKYC','ESign','Leads','AO'];
+const BASE = ['Spend','Impressions','Clicks','Installs','Leads','AO','V3','V15'];
 const div = (a, b) => b ? a / b : null;   // null shows as "—" (no divide-by-zero)
 function agg(rows) {
   const o = {}; BASE.forEach(k => o[k] = 0);
@@ -534,14 +483,12 @@ function agg(rows) {
   o.CPM    = o.Impressions ? o.Spend / o.Impressions * 1000 : null;   // Cost / Impressions × 1000
   o.CPI    = div(o.Spend,    o.Installs);      // Cost / Installs
   o.C2I    = div(o.Installs, o.Clicks);        // Installs / Clicks
-  o.I2K    = div(o.EKYC,     o.Installs);      // E-KYC / Installs
-  o.K_CAC  = div(o.Spend,    o.EKYC);          // Cost / E-KYC
-  o.K2S    = div(o.ESign,    o.EKYC);          // E-Sign / E-KYC
-  o.S_CAC  = div(o.Spend,    o.ESign);         // Cost / E-Sign
   o.I2L    = div(o.Leads,    o.Installs);      // Leads / Installs
   o.CPL    = div(o.Spend,    o.Leads);         // Cost / Leads
   o.L2AO   = div(o.AO,       o.Leads);         // Account Open / Leads
   o.AO_CAC = div(o.Spend,    o.AO);            // Cost / Account Open
+  o.HOOK   = div(o.V3,       o.Impressions);   // 3s video views / Impressions  (Meta ad level only)
+  o.HOLD   = div(o.V15,      o.V3);            // 15s video views / 3s video views
   return o;
 }
 function groupBy(rows, key) { const g = {}; rows.forEach(r => (g[r[key]] = g[r[key]] || []).push(r)); return g; }
@@ -571,48 +518,111 @@ function delta(a, b, lower) {
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/* ---------- ad-level breakdowns (Distribution chart only; sent by the web app as data.breakdowns) ---------- */
-const BDV = {   // Distribution views built from the two ad-level tabs
-  metaAdsets:     { label: 'Ad set', plural: 'ad sets', channel: 'Meta', field: 'Group' },
-  metaAds:        { label: 'Creative / Ad', plural: 'ads', channel: 'Meta', field: 'Ad' },
-  metaPlacements: { label: 'Placement', plural: 'placements', channel: 'Meta', field: 'Placement' },
-  googleAdgroups: { label: 'Ad group', plural: 'ad groups', channel: 'Google', field: 'Group' },
-  googleAds:      { label: 'Creative / Ad', plural: 'ads', channel: 'Google', field: 'Ad' },
-  googleNetwork:  { label: 'Network', plural: 'networks', channel: 'Google', field: 'Placement' }
+/* ---------- ad-level data (sent by the web app as data.breakdowns) ----------
+   DETAIL.MetaAd = "Ad Overall"      -> Meta campaign / ad set / ad (cost, installs, video views, Leads, AO)
+   DETAIL.Meta   = "META Placements" -> Meta platform / placement (cost, impressions, clicks, installs; no Leads / AO)
+   DETAIL.Google = "GOOGLE Networks" -> Google network (no ad group / ad data; Leads / AO estimated, see below) */
+const BDV = {   // Distribution views
+  metaAdsets:     { label: 'Ad set', plural: 'ad sets', channel: 'Meta', field: 'Group', src: 'MetaAd' },
+  metaAds:        { label: 'Creative / Ad', plural: 'ads', channel: 'Meta', field: 'Ad', src: 'MetaAd' },
+  metaPlatforms:  { label: 'Platform', plural: 'platforms', channel: 'Meta', field: 'Platform', src: 'Meta' },
+  metaPlacements: { label: 'Placement', plural: 'placements', channel: 'Meta', field: 'Placement', src: 'Meta' },
+  googleNetwork:  { label: 'Network', plural: 'networks', channel: 'Google', field: 'Placement', src: 'Google' }
 };
-let DETAIL = { Meta: null, Google: null };   // ad-level rows: { Day, Channel, Campaign, Group, Ad, Platform, Placement, Spend, Impressions, Clicks, Installs, EKYC, ESign }
+let DETAIL = { Meta: null, Google: null, MetaAd: null };
 let BD = {};
+let ADPREP = null;   // how "Ad Overall" was mapped (see prepAdLevel)
 const isBDView = () => !!BDV[$('viewBy').value];
+const normName = v => String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim();
+const chNorm = v => { const t = normName(v); if (!t) return ''; if (/\b(meta|facebook|instagram|fb|ig)\b/.test(t)) return 'Meta'; if (/\b(google|youtube|adwords)\b/.test(t)) return 'Google'; return String(v).trim(); };
+function withDates(t, fn) {   // run fn with DATE_ORDER detected from this table's Day column
+  const saved = DATE_ORDER, i = (t.headers || []).indexOf('Day');
+  DATE_ORDER = detectDateOrder((t.rows || []).map(r => r[i])).order;
+  try { return fn(); } finally { DATE_ORDER = saved; }
+}
 function parseDetail(t, channel) {
   if (!t) return { error: 'No ' + channel + ' ad-level data in the web app response – paste the new Code.gs and deploy a new version.' };
   if (t.error) return { error: t.error };
   const idx = {}; (t.headers || []).forEach((h, i) => idx[String(h).trim()] = i);
   const has = t.has || {};
-  const saved = DATE_ORDER;
-  DATE_ORDER = detectDateOrder((t.rows || []).map(r => r[idx.Day])).order;
-  const rows = []; let badDates = 0;
   const n = (r, k, ok) => ok === false ? NaN : (Number(r[idx[k]]) || 0);
-  (t.rows || []).forEach(r => {
-    const d = toISO(r[idx.Day]);
-    if (!d) { badDates++; return; }
-    rows.push({ Day: d, Channel: channel, Campaign: String(r[idx.Campaign]).trim(), Group: String(r[idx.Group]).trim(), Ad: String(r[idx.Ad]).trim(),
-      Platform: String(r[idx.Platform]).trim(), Placement: String(r[idx.Placement]).trim(),
-      Spend: n(r, 'Spend'), Impressions: n(r, 'Impressions'), Clicks: n(r, 'Clicks'),
-      Installs: n(r, 'Installs', has.installs), EKYC: n(r, 'EKYC', has.ekyc), ESign: n(r, 'ESign', has.esign),
-      Leads: NaN, AO: NaN });   // Leads / AO are not in the ad-level tabs
+  return withDates(t, () => {
+    const rows = []; let badDates = 0;
+    (t.rows || []).forEach(r => {
+      const d = toISO(r[idx.Day]);
+      if (!d) { badDates++; return; }
+      rows.push({ Day: d, Channel: channel, Campaign: String(r[idx.Campaign]).trim(), Group: String(r[idx.Group]).trim(), Ad: String(r[idx.Ad]).trim(),
+        Platform: String(r[idx.Platform]).trim(), Placement: String(r[idx.Placement]).trim(),
+        Spend: n(r, 'Spend'), Impressions: n(r, 'Impressions'), Clicks: n(r, 'Clicks'),
+        Installs: n(r, 'Installs', has.installs),
+        Leads: NaN, AO: NaN, V3: NaN, V15: NaN });   // not in these tabs
+    });
+    return { rows, sheetName: t.sheetName || '', badDates, check: t.check || null, has };
   });
-  DATE_ORDER = saved;
-  return { rows, sheetName: t.sheetName || '', badDates, check: t.check || null, has };
+}
+function parseAdOverall(t) {
+  if (!t) return { error: 'No “Ad Overall” data in the web app response – paste the new Code.gs and deploy a new version.' };
+  if (t.error) return { error: t.error };
+  const idx = {}; (t.headers || []).forEach((h, i) => idx[String(h).trim()] = i);
+  const has = t.has || {};
+  const n = (r, k, ok) => ok === false ? NaN : (Number(r[idx[k]]) || 0);
+  return withDates(t, () => {
+    const rows = []; let badDates = 0;
+    (t.rows || []).forEach(r => {
+      const d = toISO(r[idx.Day]);
+      if (!d) { badDates++; return; }
+      rows.push({ Day: d, Channel: chNorm(r[idx.Channel]), Campaign: String(r[idx.Campaign]).trim(), Group: String(r[idx.Group]).trim(), Ad: String(r[idx.Ad]).trim(),
+        Platform: '(not in Ad Overall)', Placement: '(not in Ad Overall)',
+        Spend: n(r, 'Spend'), Impressions: n(r, 'Impressions'), Clicks: n(r, 'Clicks'), Installs: n(r, 'Installs', has.installs),
+        Leads: n(r, 'Leads', has.leads), AO: n(r, 'AO', has.ao), V3: n(r, 'V3', has.v3), V15: n(r, 'V15', has.v15) });
+    });
+    return { rows, sheetName: t.sheetName || 'Ad Overall', badDates, check: t.check || null, has };
+  });
 }
 function parseBreakdowns(b) {
-  DETAIL = { Meta: null, Google: null };
-  if (!b) { DETAIL.Meta = DETAIL.Google = { error: 'No ad-level data in the web app response yet – paste the new Code.gs and deploy a new version.' }; }
-  else if (b.error) { DETAIL.Meta = DETAIL.Google = { error: b.error }; }
-  else if (!b.meta && !b.google) { DETAIL.Meta = DETAIL.Google = { error: 'The web app sends the old ad-level format – paste the new Code.gs and deploy a new version.' }; }
-  else { DETAIL.Meta = parseDetail(b.meta, 'Meta'); DETAIL.Google = parseDetail(b.google, 'Google'); }
+  DETAIL = { Meta: null, Google: null, MetaAd: null };
+  const none = msg => { DETAIL.Meta = DETAIL.Google = DETAIL.MetaAd = { error: msg }; };
+  if (!b) none('No ad-level data in the web app response yet – paste the new Code.gs and deploy a new version.');
+  else if (b.error) none(b.error);
+  else if (!b.meta && !b.google && !b.metaAd) none('The web app sends the old ad-level format – paste the new Code.gs and deploy a new version.');
+  else { DETAIL.Meta = parseDetail(b.meta, 'Meta'); DETAIL.Google = parseDetail(b.google, 'Google'); DETAIL.MetaAd = parseAdOverall(b.metaAd); }
   const out = {};
-  Object.keys(BDV).forEach(k => { out[k] = DETAIL[BDV[k].channel]; });
+  Object.keys(BDV).forEach(k => { out[k] = DETAIL[BDV[k].src]; });
   return out;
+}
+/* Make the ad-level tabs line up with the Overall tab:
+   1. campaign names are rewritten to the Overall spelling (ignoring case / extra spaces), so filters and estimates match;
+   2. "Ad Overall" has no Channel column, so each campaign's channel is taken from Overall; only Meta rows are kept
+      (a campaign not in Overall is kept as Meta only if it has an ad set – only Meta has ad sets). */
+function prepAdLevel(mainRows) {
+  ADPREP = null;
+  const canon = {}, chOf = {};
+  mainRows.forEach(r => {
+    const k = normName(r.Campaign); if (!canon[k]) canon[k] = r.Campaign;
+    if (r.Channel && r.Channel !== UNMAPPED) (chOf[k] = chOf[k] || new Set()).add(r.Channel);
+  });
+  ['Meta', 'Google'].forEach(key => { const d = DETAIL[key]; if (d && !d.error) d.rows.forEach(r => { const c = canon[normName(r.Campaign)]; if (c) r.Campaign = c; }); });
+  const A = DETAIL.MetaAd;
+  if (!A || A.error) return;
+  const lo = mainRows.length ? mainRows[0].Day : '', hi = mainRows.length ? mainRows[mainRows.length - 1].Day : '';
+  const S = { meta: 0, guessed: 0, other: 0, otherSpend: 0, otherLeads: 0, otherCh: {}, unknown: 0, unknownIn: 0, unknownInSpend: 0, unknownInLeads: 0, unknownSamples: [] };
+  const keep = [];
+  A.rows.forEach(r => {
+    const k = normName(r.Campaign);
+    let ch = r.Channel;
+    if (!ch && chOf[k]) ch = chOf[k].has('Meta') ? 'Meta' : [...chOf[k]][0];
+    if (!ch && r.Group !== '(no ad set)' && r.Group !== '(not set)' && r.Group !== '') { ch = 'Meta'; S.guessed++; }
+    if (canon[k]) r.Campaign = canon[k];
+    if (ch === 'Meta') { r.Channel = 'Meta'; keep.push(r); S.meta++; return; }
+    if (ch) { S.other++; S.otherSpend += r.Spend || 0; S.otherLeads += r.Leads || 0; S.otherCh[ch] = (S.otherCh[ch] || 0) + 1; return; }
+    S.unknown++;
+    if (r.Day >= lo && r.Day <= hi) {
+      S.unknownIn++; S.unknownInSpend += r.Spend || 0; S.unknownInLeads += r.Leads || 0;
+      if (S.unknownSamples.length < 4 && !S.unknownSamples.includes(r.Campaign)) S.unknownSamples.push(r.Campaign);
+    }
+  });
+  A.rows = keep;
+  ADPREP = S;
 }
 /* reconciliation line under the Distribution chart: range totals + what the tab had that is not in the chart */
 function bdCheckNote(src, curRows, cmpRows) {
@@ -628,60 +638,54 @@ function bdCheckNote(src, curRows, cmpRows) {
   }
   return t;
 }
-/* ad-level rows for a date range with the top filters applied */
-function detailPick(range, f) {
+/* ad-level rows for a date range with the top filters applied; srcs = which DETAIL tables to use */
+function detailPick(range, f, srcs) {
   const out = [];
-  ['Meta', 'Google'].forEach(ch => {
-    const d = DETAIL[ch];
-    if (!d || d.error || (f.chans.size && !f.chans.has(ch))) return;
-    d.rows.forEach(r => { if (inR(r.Day, range) && (!f.camps.size || f.camps.has(r.Campaign))) out.push(r); });
+  (srcs || ['Meta', 'Google']).forEach(key => {
+    const d = DETAIL[key];
+    if (!d || d.error) return;
+    d.rows.forEach(r => { if (inR(r.Day, range) && (!f.chans.size || f.chans.has(r.Channel)) && (!f.camps.size || f.camps.has(r.Campaign))) out.push(r); });
   });
   return out;
 }
-/* ---------- Google E-KYC / E-Sign estimates (campaign-day totals from Overall, split by share of installs) ---------- */
-const EST_KEYS = ['EKYC', 'I2K', 'K_CAC', 'ESign', 'K2S', 'S_CAC'];
-let GEST = null;   // { campDays, matched, unmatched, EKYC: {overall, allocated}, ESign: {...}, unmatchedSamples }
+/* ---------- Google Leads / AO estimates (campaign-day totals from Overall, split across networks by share of installs) ---------- */
+const EST_KEYS = ['Leads', 'I2L', 'CPL', 'AO', 'L2AO', 'AO_CAC'];
+let GEST = null;   // { campDays, matched, unmatched, Leads: {overall, allocated}, AO: {...}, unmatchedSamples }
 function allocGoogleEst(mainRows) {
   GEST = null;
   const d = DETAIL.Google;
   if (!d || d.error) return;
-  const needEK = !d.has.ekyc, needES = !d.has.esign;
-  if (!needEK && !needES) return;                                   // the tab has real values: nothing to estimate
-  const tot = {};                                                   // Overall: Google E-KYC / E-Sign per Day|Campaign
-  mainRows.forEach(r => { if (r.Channel !== 'Google') return; const k = r.Day + '|' + r.Campaign; const t = tot[k] || (tot[k] = { EKYC: 0, ESign: 0 }); t.EKYC += r.EKYC || 0; t.ESign += r.ESign || 0; });
+  const tot = {};                                                   // Overall: Google Leads / AO per Day|Campaign
+  mainRows.forEach(r => { if (r.Channel !== 'Google') return; const k = r.Day + '|' + r.Campaign; const t = tot[k] || (tot[k] = { Leads: 0, AO: 0 }); t.Leads += r.Leads || 0; t.AO += r.AO || 0; });
   const grp = {};
   d.rows.forEach(r => { (grp[r.Day + '|' + r.Campaign] = grp[r.Day + '|' + r.Campaign] || []).push(r); });
-  const S = { campDays: 0, matched: 0, unmatched: 0, unmatchedSamples: [], EKYC: { overall: 0, allocated: 0 }, ESign: { overall: 0, allocated: 0 } };
-  Object.keys(tot).forEach(k => { S.EKYC.overall += tot[k].EKYC; S.ESign.overall += tot[k].ESign; });
+  const S = { campDays: 0, matched: 0, unmatched: 0, unmatchedSamples: [], Leads: { overall: 0, allocated: 0 }, AO: { overall: 0, allocated: 0 } };
+  Object.keys(tot).forEach(k => { S.Leads.overall += tot[k].Leads; S.AO.overall += tot[k].AO; });
   Object.keys(grp).forEach(k => {
     const rows = grp[k], t = tot[k];
     S.campDays++;
-    rows.forEach(r => { r.EKYC_est = 0; r.ESign_est = 0; });
+    rows.forEach(r => { r.Leads_est = 0; r.AO_est = 0; });
     if (!t) { S.unmatched++; if (S.unmatchedSamples.length < 4) S.unmatchedSamples.push(lblFull(rows[0].Day) + ' · ' + rows[0].Campaign); return; }
     S.matched++;
     const base = ['Installs', 'Clicks', 'Spend'].find(f => rows.reduce((a, r) => a + (Number(r[f]) || 0), 0) > 0);
     if (!base) return;                                              // no installs, clicks or cost on any row: cannot split
     const sum = rows.reduce((a, r) => a + (Number(r[base]) || 0), 0);
-    rows.forEach(r => { const w = (Number(r[base]) || 0) / sum; r.EKYC_est = t.EKYC * w; r.ESign_est = t.ESign * w; });
-    S.EKYC.allocated += t.EKYC; S.ESign.allocated += t.ESign;
+    rows.forEach(r => { const w = (Number(r[base]) || 0) / sum; r.Leads_est = t.Leads * w; r.AO_est = t.AO * w; });
+    S.Leads.allocated += t.Leads; S.AO.allocated += t.AO;
   });
-  S.needEK = needEK; S.needES = needES;
   GEST = S;
   applyGoogleEst();
 }
 function applyGoogleEst() {
   const d = DETAIL.Google; if (!d || d.error || !GEST) return;
   const on = $('gEst').checked;
-  d.rows.forEach(r => {
-    r.est = on;
-    if (GEST.needEK) r.EKYC = on ? r.EKYC_est : NaN;
-    if (GEST.needES) r.ESign = on ? r.ESign_est : NaN;
-  });
+  d.rows.forEach(r => { r.est = on; r.Leads = on ? r.Leads_est : NaN; r.AO = on ? r.AO_est : NaN; });
 }
+const gEstOn = () => !!(GEST && $('gEst').checked);
 const hasEst = rows => !!(rows && rows.some(r => r.est));
 
-/* metrics the ad-level tabs can give (no Leads / AO) */
-const BD_KEYS = ['Spend', 'Impressions', 'Clicks', 'CTR', 'CPC', 'CPM', 'Installs', 'CPI', 'C2I', 'EKYC', 'I2K', 'K_CAC', 'ESign', 'K2S', 'S_CAC'];
+/* metrics META Placements / GOOGLE Networks have themselves (no Leads / AO) */
+const BD_KEYS = ['Spend', 'Impressions', 'Clicks', 'CTR', 'CPC', 'CPM', 'Installs', 'CPI', 'C2I'];
 
 /* ---------- metric catalogue: [label, key, format, lowerIsBetter, formula] ---------- */
 const ALL_METRICS = [   // [label, key, format, lowerIsBetter, formula, flag, group]
@@ -694,12 +698,6 @@ const ALL_METRICS = [   // [label, key, format, lowerIsBetter, formula, flag, gr
   ['Installs', 'Installs', 'num', false, '', '', 'top'],
   ['CPI', 'CPI', 'unit', true, 'Cost ÷ Installs', '', 'top'],
   ['Click to Install', 'C2I', 'rate', false, 'Installs ÷ Clicks', '', 'top'],
-  ['E-KYC', 'EKYC', 'num', false, '', '', 'esign'],
-  ['Installs to E-KYC %', 'I2K', 'rate', false, 'E-KYC ÷ Installs', '', 'esign'],
-  ['Cost per E-KYC', 'K_CAC', 'unit', true, 'Cost ÷ E-KYC', '', 'esign'],
-  ['E-Sign', 'ESign', 'num', false, '', '', 'esign'],
-  ['E-KYC to E-Sign %', 'K2S', 'rate', false, 'E-Sign ÷ E-KYC', '', 'esign'],
-  ['E-Sign CAC', 'S_CAC', 'unit', true, 'Cost ÷ E-Sign', '', 'esign'],
   ['Leads', 'Leads', 'num', false, '', '', 'leads'],
   ['Installs to Leads %', 'I2L', 'rate', false, 'Leads ÷ Installs', '', 'leads'],
   ['CPL', 'CPL', 'unit', true, 'Cost ÷ Leads', '', 'leads'],
@@ -707,7 +705,26 @@ const ALL_METRICS = [   // [label, key, format, lowerIsBetter, formula, flag, gr
   ['Leads to AO %', 'L2AO', 'rate', false, 'AO ÷ Leads', '', 'leads'],
   ['AO CAC', 'AO_CAC', 'unit', true, 'Cost ÷ AO', '', 'leads']
 ];
-const KGROUPS = [['top', 'Top of funnel'], ['esign', 'E-KYC → E-Sign'], ['leads', 'Leads → Account Open']];
+const KGROUPS = [['top', 'Top of funnel'], ['leads', 'Leads → Account Open']];
+/* extra columns that exist only in "Ad Overall" (Meta campaign / ad set / ad views) – not on the KPI cards */
+const VIDEO_METRICS = [
+  ['3s Video Views', 'V3', 'num', false, '', '', 'video'],
+  ['Hook rate', 'HOOK', 'rate', false, '3s Views ÷ Impressions', '', 'video'],
+  ['15s Video Views', 'V15', 'num', false, '', '', 'video'],
+  ['Hold rate', 'HOLD', 'rate', false, '15s Views ÷ 3s Views', '', 'video']
+];
+/* which metrics a source can show:
+   Overall = all (CPM only when Meta is the only channel); Ad Overall = all + video (Meta only, so CPM always);
+   META Placements alone = top of funnel (CPM always); GOOGLE Networks = top of funnel + estimated Leads / AO when the switch is on;
+   both placement tabs = top of funnel, plus Leads / AO columns when Google estimates are on */
+function metricsFor(mode, f) {
+  const google = !f || !f.chans.size || f.chans.has('Google');
+  if (mode === 'MetaAd') return ALL_METRICS.concat(VIDEO_METRICS);
+  if (mode === 'Meta') return ALL_METRICS.filter(m => BD_KEYS.includes(m[1]));
+  if (mode === 'Google') return ALL_METRICS.filter(m => m[1] !== 'CPM' && (BD_KEYS.includes(m[1]) || (gEstOn() && EST_KEYS.includes(m[1]))));
+  if (mode === 'Pl') return METRICS.filter(m => BD_KEYS.includes(m[1]) || (gEstOn() && google && EST_KEYS.includes(m[1])));
+  return METRICS;
+}
 /* CPM only when Meta is the only channel ticked */
 const metaOnly = () => state.chans.size === 1 && state.chans.has('Meta');
 let METRICS = ALL_METRICS.filter(m => m[5] !== 'metaOnly');
@@ -715,14 +732,14 @@ function refreshMetrics() {
   METRICS = ALL_METRICS.filter(m => m[5] !== 'metaOnly' || metaOnly());
   ['tmT', 'tmM', 'distMetric'].forEach(id => {
     const sel = $(id), cur = sel.value; sel.innerHTML = '';
-    const list = id === 'distMetric' && isBDView() ? ALL_METRICS.filter(m => BD_KEYS.includes(m[1])) : METRICS;
+    const list = id === 'distMetric' && isBDView() ? metricsFor(BDV[$('viewBy').value].src) : METRICS;
     list.forEach(m => { const o = document.createElement('option'); o.value = m[1]; o.textContent = m[0]; sel.appendChild(o); });
-    sel.value = list.some(m => m[1] === cur) ? cur : (id === 'tmM' ? 'ESign' : 'Spend');
+    sel.value = list.some(m => m[1] === cur) ? cur : (id === 'tmM' ? 'AO' : 'Spend');
   });
-  if (!METRICS.some(m => m[1] === state.sortKey) && state.sortKey !== 'Name' && state.sortKey !== 'Channel') state.sortKey = 'Spend';
+  if (!METRICS.concat(VIDEO_METRICS).some(m => m[1] === state.sortKey) && state.sortKey !== 'Name' && state.sortKey !== 'Channel') state.sortKey = 'Spend';
   if (state.focus && !METRICS.some(m => m[1] === state.focus)) state.focus = null;
 }
-const mDef = key => ALL_METRICS.find(m => m[1] === key) || ALL_METRICS[0];
+const mDef = key => ALL_METRICS.find(m => m[1] === key) || VIDEO_METRICS.find(m => m[1] === key) || ALL_METRICS[0];
 const labelFor = (def, v) => bad(v) ? '' : def[2] === 'money' ? '₹' + compact(v) : def[2] === 'unit' ? (v >= 1000 ? '₹' + compact(v) : '₹' + v.toFixed(0)) : def[2] === 'rate' ? rate(v) : compact(v);
 const tickFor = def => v => def[2] === 'rate' ? (RATIO_DISPLAY === 'percent' ? +(v * 100).toFixed(2) + '%' : +v.toFixed(4)) : (def[2] === 'money' || def[2] === 'unit' ? '₹' : '') + compact(v);
 const COLORS = { cur: '#1a8cff', curDim: '#c9e2ff', cmp: '#f28c28', cmpDim: '#fbd9b8', curInk: '#0f5fb8', cmpInk: '#b45f0e' };
@@ -858,7 +875,6 @@ function renderCards(a, p) {
 
 const STAGES_TOP = [['Impressions', 'Impressions'], ['Clicks', 'Clicks'], ['Installs', 'Installs']];
 const BRANCHES = [
-  ['E-KYC → E-Sign', [['E-KYC', 'EKYC'], ['E-Sign', 'ESign']], ['E-Sign CAC', 'S_CAC', 'Cost ÷ E-Sign']],
   ['Leads → Account Open', [['Leads', 'Leads'], ['Account Open', 'AO']], ['AO CAC', 'AO_CAC', 'Cost ÷ AO']]
 ];
 function renderFunnel(a, p) {
@@ -983,7 +999,9 @@ function renderDist(cur, cmp, f) {
     $('distNote').textContent = src.error ? src.error
       : !chOK ? V.channel + ' is not in the channel filter – add it to see ' + V.plural + '.'
       : V.label + ' level (' + V.channel + ', tab "' + src.sheetName + '"): ' + keys.length + ' ' + V.plural + (f.camps.size ? ' in the selected campaigns' : '') +
-        '; scroll to see more. Leads / AO are not available at this level.' + (V.channel === 'Google' && GEST && $('gEst').checked ? ' Google E-KYC / E-Sign here are estimates (campaign totals split by share of installs).' : '') + (src.badDates ? ' ' + src.badDates + ' rows skipped (unreadable date).' : '') + bdCheckNote(src, take(cur), cmp ? take(cmp) : null);
+        '; scroll to see more.' + (V.src === 'MetaAd'
+          ? ' Meta campaigns only (channel taken from the Overall tab).'
+          : V.channel === 'Google' && gEstOn() ? ' Leads / AO here are estimates (campaign totals split across networks by share of installs).' : ' Leads / AO are not available at this level.') + (src.badDates ? ' ' + src.badDates + ' rows skipped (unreadable date).' : '') + bdCheckNote(src, take(cur), cmp ? take(cmp) : null);
     var tipTitle = i => keys[i] + ' · ' + V.channel;
   } else {
     const isCamp = viewBy === 'campaign', key = isCamp ? 'Campaign' : 'Channel';
@@ -1074,12 +1092,25 @@ function renderGauge(f, cur) {
 const TLEVELS = [   // [key, label, ad-level only]
   ['Campaign',  'Campaign', false],
   ['Channel',   'Channel', false],
-  ['Group',     'Ad set (Meta) / Ad group (Google)', true],
-  ['Ad',        'Creative / Ad', true],
+  ['Group',     'Ad set (Meta only)', true],
+  ['Ad',        'Creative / Ad (Meta only)', true],
   ['Platform',  'Platform (Meta: Facebook, Instagram …)', true],
   ['Placement', 'Placement (Meta) / Network (Google)', true]
 ];
-const TSHORT = { Campaign: 'Campaign', Channel: 'Channel', Group: 'Ad set / Ad group', Ad: 'Creative / Ad', Platform: 'Platform', Placement: 'Placement / Network' };
+const TSHORT = { Campaign: 'Campaign', Channel: 'Channel', Group: 'Ad set', Ad: 'Creative / Ad', Platform: 'Platform', Placement: 'Placement / Network' };
+/* which tab the table reads, from the two level choices:
+   Campaign / Channel only            -> Overall tabs (both channels, full funnel)
+   + Ad set or Ad                     -> "Ad Overall" (Meta only)
+   + Platform or Placement            -> "META Placements" + "GOOGLE Networks"
+   Ad set / Ad AND Platform / Placement -> "META Placements" (Meta only) */
+function tableSource(L1, L2) {
+  const has = k => L1 === k || L2 === k;
+  const ad = has('Group') || has('Ad'), pl = has('Platform') || has('Placement');
+  if (ad && pl) return { mode: 'Meta', srcs: ['Meta'], chans: ['Meta'], label: 'META Placements (Meta: ad set / ad × platform / placement)' };
+  if (ad) return { mode: 'MetaAd', srcs: ['MetaAd'], chans: ['Meta'], label: 'Ad Overall (Meta: campaign / ad set / ad)' };
+  if (pl) return { mode: 'Pl', srcs: ['Meta', 'Google'], chans: ['Meta', 'Google'], label: 'META Placements (Meta) + GOOGLE Networks (Google)' };
+  return { mode: 'Overall', label: 'Overall tabs' };
+}
 const tblOpen = new Set(); let tblAllOpen = true;
 let TBL_LAST = null;   // last rendered table (used by the CSV download)
 
@@ -1109,9 +1140,10 @@ function downloadTableCSV() {
   out.push(['Selected period', rangeLbl(T.cur)]);
   out.push(['Comparison period', T.cmp ? rangeLbl(T.cmp) : 'Off']);
   out.push(['Filters', fil.join(' | ')]);
-  out.push(['Source', T.adLevel ? 'Ad-level tabs (' + ((DETAIL.Meta && DETAIL.Meta.sheetName) || 'META Placements') + ', ' + ((DETAIL.Google && DETAIL.Google.sheetName) || 'GOOGLE Networks') + ')' : 'Overall tab']);
-  const estOn = T.adLevel && GEST && $('gEst').checked;
-  if (estOn) out.push(['Note', 'Google E-KYC / E-Sign below campaign level are ESTIMATES (campaign-day totals from Overall split by share of installs); see the "Estimated" column']);
+  out.push(['Source', T.TS.label]);
+  const estOn = T.TS.mode === 'Pl' && gEstOn() && (!T.f.chans.size || T.f.chans.has('Google'));
+  if (estOn) out.push(['Note', 'Google Leads / AO by network are ESTIMATES (campaign-day totals from Overall split by share of installs); see the "Estimated" column']);
+  if (T.TS.mode === 'MetaAd' || T.TS.mode === 'Meta') out.push(['Note', 'Meta only: Google has no ad group / ad data']);
   out.push(['Sorted by', (T.sk === 'Name' ? L1n : T.sk === 'Channel' ? 'Channel' : (mDef(T.sk) || [T.sk])[0]) + (T.sd < 0 ? ' (high to low)' : ' (low to high)')]);
   out.push(['Downloaded', new Date().toLocaleString('en-IN', { timeZone: SHEET_TZ }) + ' IST']);
   out.push([]);
@@ -1134,7 +1166,7 @@ function downloadTableCSV() {
         r.push(csvVal(v, m[2]), csvVal(w, m[2]), pc);
       } else r.push(csvVal(v, m[2]));
     });
-    if (estOn) r.push(est ? 'Yes (Google E-KYC / E-Sign)' : '');
+    if (estOn) r.push(est ? 'Yes (Google Leads / AO)' : '');
     out.push(r);
   };
   T.parents.forEach(p => {
@@ -1159,10 +1191,10 @@ function fillLevelSelects() {
 }
 function renderTable(cur, cmp, f) {
   const L1 = $('tLvl1').value || 'Campaign', L2 = $('tLvl2').value === 'none' ? null : $('tLvl2').value;
-  const adLevel = TLEVELS.some(l => l[2] && (l[0] === L1 || l[0] === L2));
-  const getRows = rng => adLevel ? detailPick(rng, f) : pick(rng, f);
+  const TS = tableSource(L1, L2), adLevel = TS.mode !== 'Overall';
+  const getRows = rng => adLevel ? detailPick(rng, f, TS.srcs) : pick(rng, f);
   const curRows = getRows(cur), cmpRows = cmp ? getRows(cmp) : null;
-  const MET = adLevel ? METRICS.filter(m => BD_KEYS.includes(m[1])) : METRICS;
+  const MET = metricsFor(TS.mode, f);
   const COLS = [[TSHORT[L1] + (L2 ? ' › ' + TSHORT[L2] : ''), 'Name', null], ['Channel', null, null]].concat(MET.map(m => [m[0], m[1], m[2]]));
   const sk = MET.some(m => m[1] === state.sortKey) || state.sortKey === 'Name' || state.sortKey === 'Channel' ? state.sortKey : 'Spend', sd = state.sortDir;
   const build = (cRows, pRows, key) => {
@@ -1201,29 +1233,48 @@ function renderTable(cur, cmp, f) {
   });
   h += '</tbody><tfoot><tr><td>Total (' + parents.length + ' ' + TSHORT[L1].toLowerCase() + (parents.length === 1 ? '' : 's') + ')</td><td></td>' + COLS.slice(2).map(c => cell(c, tot, ptot, hasEst(curRows), hasEst(cmpRows))).join('') + '</tr></tfoot>';
   $('tbl').innerHTML = h;
-  TBL_LAST = { L1, L2, MET, parents, tot, ptot, cur, cmp, f, adLevel, estCur: hasEst(curRows), estCmp: hasEst(cmpRows), sk, sd };
+  TBL_LAST = { L1, L2, MET, parents, tot, ptot, cur, cmp, f, adLevel, TS, estCur: hasEst(curRows), estCmp: hasEst(cmpRows), sk, sd };
   $('tbl').classList.toggle('cmpmode', !!cmp);
   $('tblTitle').textContent = TSHORT[L1] + (L2 ? ' › ' + TSHORT[L2] : '') + ' table';
   $('tExpand').classList.toggle('hide', !L2); $('tCollapse').classList.toggle('hide', !L2);
+  $('gEst').closest('label').classList.toggle('hide', TS.mode !== 'Pl');   // Google estimates only apply to the Placement / Network views
 
   /* where the numbers come from */
   const srcEl = $('tblSrc');
   if (adLevel) {
-    const errs = ['Meta', 'Google'].filter(ch => (!f.chans.size || f.chans.has(ch)) && DETAIL[ch] && DETAIL[ch].error).map(ch => ch + ': ' + DETAIL[ch].error);
-    const miss = [];
-    ['Meta', 'Google'].forEach(ch => { const d = DETAIL[ch]; if (d && !d.error && (!f.chans.size || f.chans.has(ch))) {
-      const m = ['installs', 'ekyc', 'esign'].filter(x => !d.has[x]).map(x => ({ installs: 'Installs', ekyc: 'E-KYC', esign: 'E-Sign' })[x]);
-      const est = ch === 'Google' && GEST && $('gEst').checked;
-      const m2 = est ? m.filter(x => x === 'Installs') : m;
-      if (m2.length) miss.push(ch + ' tab has no ' + m2.join(' / ') + ' column (shown as “—”)'); } });
-    const showEst = GEST && $('gEst').checked && (!f.chans.size || f.chans.has('Google'));
-    if (showEst) miss.push('<i>Google E-KYC / E-Sign marked <b>est.</b> are estimates</i>: each campaign-day’s real total from Overall is split across its ad groups / ads / networks by share of installs (or clicks / cost if a day has no installs). Campaign totals stay exact; the split below them is a guess, not reported data. All dates: ' + num(GEST.ESign.allocated) + ' of ' + num(GEST.ESign.overall) + ' Overall Google E-Signs and ' + num(GEST.EKYC.allocated) + ' of ' + num(GEST.EKYC.overall) + ' E-KYCs could be split' +
-      (GEST.unmatched ? '. ' + GEST.unmatched + ' Google campaign-day(s) in “' + esc(DETAIL.Google.sheetName) + '” have no matching campaign in Overall, so get no estimate (e.g. ' + GEST.unmatchedSamples.map(esc).join('; ') + ')' : ''));
-    const ovr = agg(pick(cur, f)).Spend;
-    srcEl.innerHTML = '<b>Ad-level data</b> from “' + esc((DETAIL.Meta && DETAIL.Meta.sheetName) || 'META Placements') + '” (Meta) and “' + esc((DETAIL.Google && DETAIL.Google.sheetName) || 'GOOGLE Networks') + '” (Google). ' +
-      'Leads / AO columns are hidden because these tabs don’t have them. Cost here ' + money(tot.Spend) + ' vs Overall ' + money(ovr) + ' for the same filters' +
-      (Math.abs(tot.Spend - ovr) > 1 ? ' (difference ' + (tot.Spend > ovr ? '+' : '−') + money(Math.abs(tot.Spend - ovr)) + ': the Adveronix tabs and the Overall tab come from different exports).' : '.') +
-      (miss.length ? '<br>' + miss.join(' · ') + '.' : '') + (errs.length ? '<br><b style="color:var(--neg)">' + errs.map(esc).join(' · ') + '</b>' : '');
+    const inCh = ch => !f.chans.size || f.chans.has(ch);
+    const shown = TS.chans.filter(inCh), parts = [], warn = [];
+    const ovr = shown.length ? agg(pick(cur, { chans: new Set(shown), camps: f.camps })) : agg([]);
+    const chTxt = shown.join(' + ');
+    const diff = (a, b, fm) => Math.abs(a - b) > (fm === num ? 0.5 : 1) ? ' (difference ' + (a > b ? '+' : '−') + (fm || money)(Math.abs(a - b)) + ')' : ' ✓';
+    TS.srcs.forEach(k => { const d = DETAIL[k]; if (d && d.error) warn.push(({ MetaAd: 'Ad Overall', Meta: 'META Placements', Google: 'GOOGLE Networks' })[k] + ': ' + d.error); });
+    if (TS.mode === 'MetaAd') {
+      const A = DETAIL.MetaAd;
+      parts.push('<b>Meta ad-level data</b> from “' + esc((A && A.sheetName) || 'Ad Overall') + '” (campaign › ad set › ad). Google is left out: Google has no ad group / ad data.');
+      if (A && !A.error) {
+        const miss = [['installs', 'Installs'], ['leads', 'Leads'], ['ao', 'AO'], ['v3', '3s Video Views'], ['v15', '15s Video Views']].filter(x => !A.has[x[0]]).map(x => x[1]);
+        if (miss.length) parts.push('“' + esc(A.sheetName) + '” has no ' + miss.join(' / ') + ' column (shown as “—”).');
+      }
+      if (shown.length && A && !A.error) parts.push('Check vs Overall (Meta, same filters): Cost ' + money(tot.Spend) + ' vs ' + money(ovr.Spend) + diff(tot.Spend, ovr.Spend) +
+        ' · Installs ' + num(tot.Installs) + ' vs ' + num(ovr.Installs) + diff(tot.Installs, ovr.Installs, num) +
+        ' · Leads ' + num(tot.Leads) + ' vs ' + num(ovr.Leads) + diff(tot.Leads, ovr.Leads, num) + ' · AO ' + num(tot.AO) + ' vs ' + num(ovr.AO) + diff(tot.AO, ovr.AO, num) + '.');
+      else if (!shown.length) warn.push('Meta is not ticked in Channels, so this table is empty – ad set / ad level exists for Meta only.');
+    } else if (TS.mode === 'Meta') {
+      const P = DETAIL.Meta;
+      parts.push('<b>Meta ad-level data</b> from “' + esc((P && P.sheetName) || 'META Placements') + '” (ad set / ad × platform / placement). Google is left out: Google has no ad group / ad data. Leads / AO are hidden – this tab doesn’t have them (use Campaign › Ad set for Leads / AO).');
+      if (P && !P.error && (!P.has.group || !P.has.ad)) warn.push('“' + P.sheetName + '” has no ' + [!P.has.group && 'ad set', !P.has.ad && 'ad'].filter(Boolean).join(' / ') + ' column, so those rows show as “(not set)”.');
+      if (shown.length) parts.push('Cost here ' + money(tot.Spend) + ' vs Overall (Meta, same filters) ' + money(ovr.Spend) + diff(tot.Spend, ovr.Spend) + '.');
+      else warn.push('Meta is not ticked in Channels, so this table is empty – ad set / ad level exists for Meta only.');
+    } else {
+      const est = gEstOn() && inCh('Google');
+      parts.push('<b>Ad-level data</b> from “' + esc((DETAIL.Meta && DETAIL.Meta.sheetName) || 'META Placements') + '” (Meta) and “' + esc((DETAIL.Google && DETAIL.Google.sheetName) || 'GOOGLE Networks') + '” (Google). ' +
+        (est ? 'Leads / AO: Meta placements show “—” (not in the tab); Google networks show estimates.' : 'Leads / AO are hidden – these tabs don’t have them.'));
+      ['Meta', 'Google'].forEach(ch => { const d = DETAIL[ch]; if (d && !d.error && inCh(ch) && !d.has.installs) parts.push(ch + ' tab has no Installs column (shown as “—”).'); });
+      if (est) parts.push('<i>Google Leads / AO marked <b>est.</b> are estimates</i>: each campaign-day’s real total from Overall is split across its networks by share of installs (or clicks / cost if a day has no installs). Campaign totals stay exact; the split is a guess, not reported data. All dates: ' + num(GEST.Leads.allocated) + ' of ' + num(GEST.Leads.overall) + ' Overall Google Leads and ' + num(GEST.AO.allocated) + ' of ' + num(GEST.AO.overall) + ' AOs could be split' +
+        (GEST.unmatched ? '; ' + GEST.unmatched + ' Google campaign-day(s) in “' + esc(DETAIL.Google.sheetName) + '” have no matching campaign in Overall, so get no estimate (e.g. ' + GEST.unmatchedSamples.map(esc).join('; ') + ')' : '') + '.');
+      if (shown.length) parts.push('Cost here ' + money(tot.Spend) + ' vs Overall (' + chTxt + ', same filters) ' + money(ovr.Spend) + diff(tot.Spend, ovr.Spend) + (Math.abs(tot.Spend - ovr.Spend) > 1 ? ': the Adveronix tabs and the Overall tab come from different exports.' : '.'));
+    }
+    srcEl.innerHTML = parts.join(' ') + (warn.length ? '<br><b style="color:var(--neg)">' + warn.map(esc).join(' · ') + '</b>' : '');
     srcEl.classList.remove('hide');
   } else srcEl.classList.add('hide');
 
@@ -1244,18 +1295,36 @@ function renderTable(cur, cmp, f) {
   });
 }
 
-function secondNote() {
-  const S = META.second;
-  if (!S) return '<b>Leads / Account Open file.</b> Not connected: the data link did not return the second file, so Leads, AO and their ratios show 0 or “—”.<br>';
-  if (S.error) return '<b>Leads / Account Open file.</b> ' + esc(S.error) + '<br>';
-  return '<b>Leads / Account Open file.</b> ' + esc(S.srcName) + ' · ' + num(S.rows) + ' rows read · ' + num(S.matched) + ' campaign-days matched to file 1 · ' + num(S.added) + ' campaign-day(s) only in file 2 (added with ₹0 cost)' +
-    (S.outOfRange ? ' · <b>' + num(S.outOfRange) + ' campaign-day(s) outside file 1’s dates were left out</b> (e.g. ' + S.outSamples.map(esc).join('; ') + ')' : '') +
-    (S.dups ? ' · ' + S.dups + ' repeated Day + Campaign + Channel row(s) were added together' : '') + '.<br>';
+function adNote() {
+  const A = DETAIL.MetaAd, P = DETAIL.Meta, G = DETAIL.Google;
+  const st = (d, what) => !d ? what + ': not loaded' : d.error ? what + ': <b>' + esc(d.error) + '</b>' : what + ' “' + esc(d.sheetName) + '” (' + num(d.rows.length) + ' rows)';
+  let t = '<b>Ad-level sources.</b> ' + [st(A, 'Meta campaign / ad set / ad'), st(P, 'Meta platform / placement'), st(G, 'Google network')].join(' · ') + '. Google has no ad group / ad data. KPI cards, funnel, charts and the Campaign table always use the Overall tabs.';
+  const S = ADPREP;
+  if (S) {
+    const oc = Object.keys(S.otherCh).map(k => esc(k) + ' ' + num(S.otherCh[k])).join(', ');
+    t += ' “' + esc(A.sheetName) + '” has no Channel column, so each campaign’s channel comes from the Overall tab: ' + num(S.meta) + ' Meta rows used' +
+      (S.guessed ? ' (' + num(S.guessed) + ' from campaigns not in Overall, kept as Meta because they have an ad set)' : '') +
+      (S.other ? '; ' + num(S.other) + ' rows of other channels left out (' + oc + '; cost ' + money(S.otherSpend) + ', leads ' + num(S.otherLeads) + ')' : '') +
+      (S.unknownIn ? '; <b>' + num(S.unknownIn) + ' rows in the dashboard’s date range are from campaigns not in Overall and have no ad set, so they were left out</b> (cost ' + money(S.unknownInSpend) + ', leads ' + num(S.unknownInLeads) + '; e.g. ' + S.unknownSamples.map(esc).join('; ') + ')' : '') +
+      (S.unknown - S.unknownIn > 0 ? '; ' + num(S.unknown - S.unknownIn) + ' older rows outside the date range from campaigns not in Overall were left out' : '') + '.';
+    const c = A.check;
+    if (c) {
+      const left = [];
+      if (c.ignoredRows) left.push('ignored campaigns ' + num(c.ignoredRows) + ' rows (' + money(c.spendIgnored) + ')');
+      if (c.noDayRows) left.push('no date ' + num(c.noDayRows) + ' rows (' + money(c.spendNoDay) + ')');
+      if (c.noCampaignRows) left.push('no campaign ' + num(c.noCampaignRows) + ' rows (' + money(c.spendNoCampaign) + ')');
+      if (c.oldRows) left.push('before AD_LEVEL_SINCE ' + num(c.oldRows) + ' rows');
+      if (c.zeroRows) left.push('all-zero ' + num(c.zeroRows) + ' rows');
+      t += ' Whole “' + esc(A.sheetName) + '” tab: cost ' + money(c.spendTab) + ', leads ' + num(c.leadsTab) + ', AO ' + num(c.aoTab) + (left.length ? '; skipped by the web app: ' + left.join(', ') : '') + '.';
+    }
+    if (A.badDates) t += ' ' + num(A.badDates) + ' rows had an unreadable Day.';
+  }
+  return t + '<br>';
 }
 function renderNotes() {
   const M = META, T = M.totals, nn = M.nonNumeric;
   const issues = [];
-  if (M.zeroSpendConv) issues.push(M.zeroSpendConv + ' row(s) outside the Direct channel have Installs / E-KYC / E-Sign but ₹0 cost (' + Object.keys(M.zeroSpendConvByCh).map(k => esc(k) + ': ' + M.zeroSpendConvByCh[k]).join(', ') + '). Their conversions are included in totals, which lowers blended CPI, CPL and CACs. Filter by channel to check.');
+  if (M.zeroSpendConv) issues.push(M.zeroSpendConv + ' row(s) outside the Direct channel have Installs / Leads / AO but ₹0 cost (' + Object.keys(M.zeroSpendConvByCh).map(k => esc(k) + ': ' + M.zeroSpendConvByCh[k]).join(', ') + '). Their conversions are included in totals, which lowers blended CPI, CPL and CACs. Filter by channel to check.');
   if (M.blankName) issues.push(M.blankName + ' row(s) have no campaign name; shown as “' + BLANKNAME + '”.');
   if (M.unmappedRows) issues.push(M.unmappedRows + ' row(s) have a blank, “-” or error Channel (' + (M.unmappedCampaigns.length ? 'campaigns: ' + M.unmappedCampaigns.map(esc).join('; ') : 'no named campaign') + '); shown as “' + UNMAPPED + '”.');
   if (M.dupPairs) issues.push(M.dupPairs + ' Day + Channel + Campaign combination(s) appear on more than one row. They are added together, so check they are not double-counted.');
@@ -1267,14 +1336,14 @@ function renderNotes() {
   const formulas = ALL_METRICS.filter(m => m[2] === 'rate' || m[2] === 'unit').map(m => esc(m[0]) + ' = ' + esc(m[4]) + (m[2] === 'rate' && RATIO_DISPLAY === 'percent' ? ' × 100' : '') + (m[5] === 'metaOnly' ? ' (shown when only Meta is selected)' : '')).join(' · ');
   $('notesBody').innerHTML =
     '<b>Source.</b> ' + esc(M.srcName) + ' · ' + num(M.rows) + ' rows · ' + num(M.campaigns) + ' campaigns · ' + lblFull(M.dateMin) + ' to ' + lblFull(M.dateMax) + '. All rows in the tab are read, whatever filter view is applied in Google Sheets. Dates are read in India time (IST).<br>' +
-    '<b>Columns used.</b> File 1: Day, Campaign Name, Channel, Impressions, Clicks, Amount Spent (= Cost), Installs, E-KYC, E-Sign. File 2: Day, Campaign Name, Channel, Leads, Account Open, matched to file 1 by Day + Campaign + Channel. Cost, impressions, clicks and installs come only from file 1, so nothing is double-counted. Other columns are not used.<br>' + secondNote() +
-    '<b>Direct channel.</b> Direct = people who saw the ads but came to the platform directly. It has no spend of its own, and its Installs, E-KYCs, E-Signs, Leads and Account Opens are included in “All channels” totals and blended CPI / CPL / CACs (total cost ÷ total conversions). Tick only Google or Meta to see them on their own.<br>' +
+    adNote() + '<b>Columns used.</b> Overall tab of the MAIN leads sheet: Day, Campaign Name, Channel, Impressions, Clicks, Amount Spent (= Cost), Installs, Leads, Account Open. Other columns (e.g. Traded AO) are not used.<br>' +
+    '<b>Direct channel.</b> Direct = people who saw the ads but came to the platform directly. It has no spend of its own, and its Installs, Leads and Account Opens are included in “All channels” totals and blended CPI / CPL / CACs (total cost ÷ total conversions). Tick only Google or Meta to see them on their own.<br>' +
     '<b>Formulas.</b> ' + formulas + '. Every ratio is recalculated from the summed raw fields for the selected range (never an average of daily ratios). A zero denominator shows “—”.<br>' +
     '<b>Comparison.</b> Off by default. When on, the comparison period is either the previous period of the same length or a custom range. Blue = selected period, orange = comparison period. % change = current ÷ previous − 1 for every metric (green = better, so a lower cost metric shows green). Trend lines and daily bars line the two periods up day 1 vs day 1. The month-to-date chart always compares with the same days of the previous month.<br>' +
-    '<b>Sheet totals (all rows).</b> Cost ' + money(T.Spend) + ' · Impressions ' + num(T.Impressions) + ' · Clicks ' + num(T.Clicks) + ' · Installs ' + num(T.Installs) + ' · E-KYC ' + num(T.EKYC) + ' · E-Sign ' + num(T.ESign) + ' · Leads ' + num(T.Leads) + ' · Account Open ' + num(T.AO) + '.<br>' +
+    '<b>Sheet totals (all rows).</b> Cost ' + money(T.Spend) + ' · Impressions ' + num(T.Impressions) + ' · Clicks ' + num(T.Clicks) + ' · Installs ' + num(T.Installs) + ' · Leads ' + num(T.Leads) + ' · Account Open ' + num(T.AO) + '.<br>' +
     '<b>Cost by channel.</b> ' + ch + '.<br>' +
-    '<b>Rows by month (for reconciliation with the sheet).</b><div class="tw" style="max-height:none;margin:4px 0 8px"><table style="width:auto"><thead><tr><th>Month</th><th>Days</th><th>Rows</th><th>Cost</th><th>Installs</th><th>E-KYC</th><th>E-Sign</th><th>Leads</th><th>AO</th></tr></thead><tbody>' +
-      Object.keys(M.byMonth).sort().map(k => { const b = M.byMonth[k]; return '<tr><td>' + MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + '</td><td>' + b.days.size + '</td><td>' + num(b.rows) + '</td><td>' + money(b.Spend) + '</td><td>' + num(b.Installs) + '</td><td>' + num(b.EKYC) + '</td><td>' + num(b.ESign) + '</td><td>' + num(b.Leads || 0) + '</td><td>' + num(b.AO || 0) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<b>Rows by month (for reconciliation with the sheet).</b><div class="tw" style="max-height:none;margin:4px 0 8px"><table style="width:auto"><thead><tr><th>Month</th><th>Days</th><th>Rows</th><th>Cost</th><th>Installs</th><th>Leads</th><th>AO</th></tr></thead><tbody>' +
+      Object.keys(M.byMonth).sort().map(k => { const b = M.byMonth[k]; return '<tr><td>' + MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + '</td><td>' + b.days.size + '</td><td>' + num(b.rows) + '</td><td>' + money(b.Spend) + '</td><td>' + num(b.Installs) + '</td><td>' + num(b.Leads || 0) + '</td><td>' + num(b.AO || 0) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
     '<b>Data-quality flags (nothing was corrected silently):</b>' + (issues.length ? '<ul><li>' + issues.join('</li><li>') + '</li></ul>' : ' none found.<br>');
 }
 function renderWarn() {
@@ -1282,14 +1351,9 @@ function renderWarn() {
   if (M.skippedDate) w.push('<b>' + num(M.skippedDate) + ' row(s) are missing from the dashboard</b> because their Day value could not be read as a date (e.g. ' + M.skippedSamples.map(x => '“' + esc(x) + '”').join(', ') + '). Fix those cells in the sheet, then click Refresh data.');
   if (M.dateOrder.dmy && M.dateOrder.mdy) w.push('<b>Mixed date formats</b> in the Day column (some DD/MM, some MM/DD). Dates were read as ' + (M.dateOrder.order === 'DMY' ? 'DD/MM/YYYY' : 'MM/DD/YYYY') + '; some days may be wrong until the column is made consistent.');
   if (M.nonNumericTotal) w.push('<b>' + num(M.nonNumericTotal) + ' cell(s) in number columns are not numbers</b> (' + Object.keys(M.nonNumericCells).map(k => esc(k) + ': ' + M.nonNumeric[k] + ', e.g. “' + esc(M.nonNumericCells[k]) + '”').join('; ') + ') and were counted as 0. Fix them in the sheet, then click Refresh data.');
-  const S = M.second;
-  if (!S) w.push('<b>Leads / Account Open file not connected.</b> The data link only returned the first file. Update the Apps Script (Code.gs with SHEET_ID_2) and deploy a new version.');
-  else if (S.error) w.push('<b>' + esc(S.error) + '</b>');
-  else {
-    if (S.outOfRange) w.push('<b>' + num(S.outOfRange) + ' Leads / AO campaign-day(s) have dates outside the main file’s range</b> and are not counted (e.g. ' + S.outSamples.map(esc).join('; ') + '). Check the Day column of the Leads / AO file.');
-    if (S.skippedDate) w.push('<b>' + num(S.skippedDate) + ' row(s) in the Leads / AO file have an unreadable Day</b> (e.g. ' + S.skippedSamples.map(x => '“' + esc(x) + '”').join(', ') + ') and are not counted.');
-    if (S.nonNumeric) w.push('<b>' + num(S.nonNumeric) + ' Leads / AO cell(s) are not numbers</b> (e.g. ' + S.nonNumericSamples.map(x => '“' + esc(x) + '”').join(', ') + ') and were counted as 0.');
-  }
+  const adErr = [['MetaAd', 'Ad Overall'], ['Meta', 'META Placements'], ['Google', 'GOOGLE Networks']].filter(x => DETAIL[x[0]] && DETAIL[x[0]].error).map(x => x[1] + ': ' + esc(DETAIL[x[0]].error));
+  if (adErr.length) w.push('<b>Ad-level data not loaded</b> (only the ad set / ad / placement / network views are affected): ' + adErr.join(' · '));
+  if (ADPREP && ADPREP.unknownIn) w.push('<b>' + num(ADPREP.unknownIn) + ' “Ad Overall” rows in the date range are from campaigns not found in the Overall tab</b> (cost ' + money(ADPREP.unknownInSpend) + ', leads ' + num(ADPREP.unknownInLeads) + ', e.g. ' + ADPREP.unknownSamples.map(esc).join('; ') + ') and are not in the ad set / ad views. Check the campaign names match.');
   const el = $('dqwarn'); el.innerHTML = w.join('<br>'); el.classList.toggle('hide', !w.length);
 }
 
@@ -1339,9 +1403,8 @@ async function loadSharedData() {
     if (!Array.isArray(data.headers) || !Array.isArray(data.rows)) throw new Error('The data URL returned an unexpected format.');
     const src = 'Google Sheets (' + (data.sheetName || 'sheet') + ')';
     const model = ingest({ headers: data.headers, rows: data.rows }, src);
-    if (data.second && Array.isArray(data.second.headers) && Array.isArray(data.second.rows)) mergeSecond(model, data.second, 'Google Sheets (' + (data.second.sheetName || 'sheet') + ', Leads / AO file)');
-    else if (data.second && data.second.error) model.meta.second = { error: 'Leads / AO file: ' + data.second.error };
     BD = parseBreakdowns(data.breakdowns);
+    prepAdLevel(model.rows);
     allocGoogleEst(model.rows);
     installModel(model, src, CD.length > 0);
     const stamp = data.updatedAt ? new Date(data.updatedAt).toLocaleString() : new Date().toLocaleString();
@@ -1355,7 +1418,7 @@ async function loadSharedData() {
 
 /* ---------- init ---------- */
 (function init() {
-  refreshMetrics(); $('tmT').value = 'Spend'; $('tmM').value = 'ESign';
+  refreshMetrics(); $('tmT').value = 'Spend'; $('tmM').value = 'AO';
   try {
     const u = localStorage.getItem('vt_under_v1'), o = localStorage.getItem('vt_over_v1'), pr = localStorage.getItem('vt_prorate_v1');
     if (u !== null) $('limUnder').value = u; if (o !== null) $('limOver').value = o; if (pr !== null) $('prorate').checked = pr === '1';
@@ -1388,7 +1451,7 @@ async function loadSharedData() {
   $('limUnder').oninput = $('limOver').oninput = $('prorate').onchange = onLim;
   fillLevelSelects();
   $('gEst').checked = GOOGLE_EST_DEFAULT;
-  $('gEst').onchange = () => { applyGoogleEst(); if (CD.length) render(); };
+  $('gEst').onchange = () => { applyGoogleEst(); refreshMetrics(); if (CD.length) render(); };
   $('tLvl1').onchange = () => { fillLevelSelects(); tblOpen.clear(); tblAllOpen = true; if (CD.length) render(); };
   $('tLvl2').onchange = () => { tblOpen.clear(); tblAllOpen = true; if (CD.length) render(); };
   $('tCsv').onclick = downloadTableCSV;
