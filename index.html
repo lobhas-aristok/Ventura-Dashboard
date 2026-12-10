@@ -61,6 +61,9 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;background:var(--page);color:
 .kgroup h4{margin:0 0 6px 2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#475467}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .kgrid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi.tgt{border-top:3px solid #14365f}
+.kpi.tgt .f{color:#475467}
 .fbranch{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
 .fbranch h5{margin:2px 0 2px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475467;text-align:center}
 .kpi .d small{font-size:9px;margin-left:1px}
@@ -141,7 +144,7 @@ details .body{margin-top:8px;font-size:12px;line-height:1.65;color:#344054}
 details .body ul{margin:4px 0 8px 18px;padding:0}
 @media(max-width:1300px){.kgrid.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1100px){#pFunnel,#pTrend,#pMtd,#pDist,#pGauge{grid-column:1/-1;grid-row:auto}}
-@media(max-width:600px){.kgrid,.kgrid.six{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:20px}}
+@media(max-width:600px){.kgrid,.kgrid.six,.kgrid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:20px}}
 </style>
 </head>
 <body>
@@ -532,6 +535,7 @@ const BDV = {   // Distribution views
 let DETAIL = { Meta: null, Google: null, MetaAd: null };
 let BD = {};
 let ADPREP = null;   // how "Ad Overall" was mapped (see prepAdLevel)
+let TARGETS = null;  // target cards from the "T vs A" tab (data.targets)
 const isBDView = () => !!BDV[$('viewBy').value];
 const normName = v => String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim();
 const chNorm = v => { const t = normName(v); if (!t) return ''; if (/\b(meta|facebook|instagram|fb|ig)\b/.test(t)) return 'Meta'; if (/\b(google|youtube|adwords)\b/.test(t)) return 'Google'; return String(v).trim(); };
@@ -870,7 +874,25 @@ function renderCards(a, p) {
   $('kpis').innerHTML = KGROUPS.map(gp => {
     const list = METRICS.filter(m => m[6] === gp[0]);
     return '<div class="kgroup"><h4>' + gp[1] + '</h4><div class="kgrid' + (gp[0] === 'top' ? '' : ' six') + '">' + list.map(card).join('') + '</div></div>';
-  }).join('');
+  }).join('') + targetCards();
+}
+/* Target cards: fixed values from the "T vs A" tab. They change ONLY with the Channel filter
+   (only Google ticked -> Google targets, only Meta ticked -> Meta targets, anything else -> total targets);
+   dates, campaigns and comparison do not affect them. */
+function targetSet() {
+  const paid = ['Google', 'Meta'].filter(c => state.chans.has(c));
+  return paid.length === 1 ? paid[0] : 'all';
+}
+function targetCards() {
+  const set = targetSet(), who = set === 'all' ? 'Total' : set;
+  const T = TARGETS, ok = T && !T.error && T[set];
+  const defs = [['Monthly Spends Target', 'monthly', money], ['MTY Spends Target', 'mty', money], ['MTY AO CAC Target', 'aoCac', unit]];
+  const card = d => {
+    const v = ok ? T[set][d[1]] : null, cell = ok && T.cells && T.cells[set] ? T.cells[set][d[1]] : '';
+    const tip = ok ? '“' + T.sheetName + '”!' + cell + ' (' + who + ')' : (T && T.error ? T.error : 'Targets not loaded – paste the new Code.gs and deploy a new version.');
+    return '<div class="card kpi tgt" title="' + esc(tip) + '"><div class="l">' + d[0] + '</div><div class="v">' + d[2](v) + '</div><div class="f">' + who + ' target</div></div>';
+  };
+  return '<div class="kgroup"><h4>Targets' + (set === 'all' ? '' : ' · ' + set) + '</h4><div class="kgrid three">' + defs.map(card).join('') + '</div></div>';
 }
 
 const STAGES_TOP = [['Impressions', 'Impressions'], ['Clicks', 'Clicks'], ['Installs', 'Installs']];
@@ -1351,6 +1373,9 @@ function renderWarn() {
   if (M.skippedDate) w.push('<b>' + num(M.skippedDate) + ' row(s) are missing from the dashboard</b> because their Day value could not be read as a date (e.g. ' + M.skippedSamples.map(x => '“' + esc(x) + '”').join(', ') + '). Fix those cells in the sheet, then click Refresh data.');
   if (M.dateOrder.dmy && M.dateOrder.mdy) w.push('<b>Mixed date formats</b> in the Day column (some DD/MM, some MM/DD). Dates were read as ' + (M.dateOrder.order === 'DMY' ? 'DD/MM/YYYY' : 'MM/DD/YYYY') + '; some days may be wrong until the column is made consistent.');
   if (M.nonNumericTotal) w.push('<b>' + num(M.nonNumericTotal) + ' cell(s) in number columns are not numbers</b> (' + Object.keys(M.nonNumericCells).map(k => esc(k) + ': ' + M.nonNumeric[k] + ', e.g. “' + esc(M.nonNumericCells[k]) + '”').join('; ') + ') and were counted as 0. Fix them in the sheet, then click Refresh data.');
+  if (!TARGETS) w.push('<b>Target cards not loaded</b>: the web app does not send the “T vs A” targets yet – paste the new Code.gs and deploy a new version.');
+  else if (TARGETS.error) w.push('<b>Target cards:</b> ' + esc(TARGETS.error));
+  else if (TARGETS.bad && TARGETS.bad.length) w.push('<b>Target cells that are not numbers</b> (shown as “—”): ' + TARGETS.bad.map(esc).join(', ') + ' in “' + esc(TARGETS.sheetName) + '”.');
   const adErr = [['MetaAd', 'Ad Overall'], ['Meta', 'META Placements'], ['Google', 'GOOGLE Networks']].filter(x => DETAIL[x[0]] && DETAIL[x[0]].error).map(x => x[1] + ': ' + esc(DETAIL[x[0]].error));
   if (adErr.length) w.push('<b>Ad-level data not loaded</b> (only the ad set / ad / placement / network views are affected): ' + adErr.join(' · '));
   if (ADPREP && ADPREP.unknownIn) w.push('<b>' + num(ADPREP.unknownIn) + ' “Ad Overall” rows in the date range are from campaigns not found in the Overall tab</b> (cost ' + money(ADPREP.unknownInSpend) + ', leads ' + num(ADPREP.unknownInLeads) + ', e.g. ' + ADPREP.unknownSamples.map(esc).join('; ') + ') and are not in the ad set / ad views. Check the campaign names match.');
@@ -1403,6 +1428,7 @@ async function loadSharedData() {
     if (!Array.isArray(data.headers) || !Array.isArray(data.rows)) throw new Error('The data URL returned an unexpected format.');
     const src = 'Google Sheets (' + (data.sheetName || 'sheet') + ')';
     const model = ingest({ headers: data.headers, rows: data.rows }, src);
+    TARGETS = data.targets || null;
     BD = parseBreakdowns(data.breakdowns);
     prepAdLevel(model.rows);
     allocGoogleEst(model.rows);
