@@ -5,86 +5,85 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ventura · Paid Media Performance</title>
 <style>
-:root{--page:#e4ebf5;--card:#fff;--ink:#1a2230;--muted:#667085;--line:#e6e9ef;--brand:#14365f;--cur:#1a8cff;--cur-dim:#c9e2ff;--cmp:#f28c28;--cmp-dim:#fbd9b8;--cmp-ink:#c46a12;--pos:#0a8a53;--neg:#d12f2f}
+:root{color-scheme:dark;--page:#1c1e22;--card:#272a30;--card2:#2f333a;--ink:#e8eaee;--ink2:#c3c8d0;--muted:#959cab;--line:#3a3f48;--line2:#4a505a;--brand:#141619;
+  --cur:#3d9bff;--cur-dim:#1d4470;--cur-ink:#8cc6ff;--cmp:#ff4fa3;--cmp-dim:#6e2a4c;--cmp-ink:#ff8cc4;--pos:#3fd18f;--neg:#ff6b6b;--warn:#f0b54a}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:"Segoe UI",Inter,Arial,sans-serif;background:var(--page);color:var(--ink);font-size:13px}
-.top{background:var(--brand);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+.top{background:var(--brand);border-bottom:1px solid var(--line);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
 .top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
-.top .sub{font-size:12px;opacity:.88;margin-top:2px}
-.btn{border:1px solid #cdd3dd;background:#fff;border-radius:7px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);font-family:inherit}
-.btn:hover{background:#f4f6f9}
+.top .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.btn{border:1px solid var(--line2);background:var(--card2);border-radius:6px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);font-family:inherit}
+.btn:hover{background:#3a3f48}
 .btn:disabled{opacity:.6;cursor:wait}
-.top .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.65)}
-.top .btn:hover{background:rgba(255,255,255,.14)}
+.btn.pri{background:var(--cur);border-color:var(--cur);color:#0b1420}
+.btn.pri:hover{background:#62afff}
+.top .btn{background:transparent;color:#fff;border-color:var(--line2)}
+.top .btn:hover{background:#2a2e35}
 .wrap{padding:14px 20px 28px;max-width:1700px;margin:0 auto}
-.card{background:var(--card);border-radius:10px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
-#loadmsg,#dqwarn{margin-bottom:12px;padding:10px 14px;border-radius:10px;font-size:12px;line-height:1.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+#loadmsg,#dqwarn{margin-bottom:12px;padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.55}
 #loadmsg{display:none}
-#loadmsg.ok{display:block;background:#e9f8ef;border:1px solid #a8dcbc}
-#loadmsg.err{display:block;background:#fdeceb;border:1px solid #f2b3ae}
-#loadmsg.busy{display:block;background:#eef4ff;border:1px solid #bcd4fa}
+#loadmsg.ok{display:block;background:#17322a;border:1px solid #2c6b4f}
+#loadmsg.err{display:block;background:#3d1f23;border:1px solid #8a3b42}
+#loadmsg.busy{display:block;background:#1b2c45;border:1px solid #33578c}
 #loadmsg .x{float:right;cursor:pointer;font-weight:700;margin-left:10px}
-#dqwarn{background:#fff6e0;border:1px solid #f0c96a}
+#dqwarn{background:#3a3018;border:1px solid #806428;color:#f3dfae}
+#dqwarn b{color:#ffe7a8}
 .filters{padding:12px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;position:relative;z-index:5}
 .filters label,.lab{font-size:11px;font-weight:700;color:var(--muted);display:block;max-width:100%}
-.filters select,.filters input[type=date]{display:block;margin-top:4px;border:1px solid #d5dae3;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff;color:var(--ink);min-width:125px;max-width:100%;font-family:inherit}
+select,input[type=date],input[type=number],input[type=search]{background:#1f2227;color:var(--ink);border:1px solid var(--line2);font-family:inherit}
+.filters select,.filters input[type=date]{display:block;margin-top:4px;border-radius:6px;padding:7px 9px;font-size:12.5px;min-width:125px;max-width:100%}
 .hide{display:none!important}
 .msel{position:relative}
-.mselbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;border:1px solid #d5dae3;border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff;color:var(--ink);width:280px;max-width:80vw;cursor:pointer;font-family:inherit;text-align:left}
+.mselbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;border:1px solid var(--line2);border-radius:6px;padding:7px 9px;font-size:12.5px;background:#1f2227;color:var(--ink);width:280px;max-width:80vw;cursor:pointer;font-family:inherit;text-align:left}
 .mselbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mpanel{position:absolute;top:100%;left:0;margin-top:4px;width:380px;max-width:90vw;background:#fff;border:1px solid #d5dae3;border-radius:9px;box-shadow:0 8px 24px rgba(16,24,40,.16);padding:8px;z-index:20}
-.mpanel input[type=search]{width:100%;border:1px solid #d5dae3;border-radius:6px;padding:6px 8px;font-size:12px;font-family:inherit}
+.mpanel{position:absolute;top:100%;left:0;margin-top:4px;width:380px;max-width:90vw;background:var(--card2);border:1px solid var(--line2);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:8px;z-index:20}
+.mpanel input[type=search]{width:100%;border-radius:6px;padding:6px 8px;font-size:12px}
 .mact{display:flex;gap:6px;margin:6px 0;align-items:center}
 .mact .btn{padding:4px 9px;font-size:11px}
 .mact .cnt{margin-left:auto;font-size:11px;color:var(--muted)}
 .mlist{max-height:280px;overflow:auto;border-top:1px solid var(--line);padding-top:4px}
-.mlist label{display:flex;gap:7px;align-items:flex-start;padding:5px 4px;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;border-radius:5px}
-.mlist label:hover{background:#f4f8ff}
+.mlist label{display:flex;gap:7px;align-items:flex-start;padding:5px 4px;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;border-radius:4px}
+.mlist label:hover{background:#383d45}
 .mlist .ch{margin-left:auto;font-size:10.5px;color:var(--muted);white-space:nowrap}
 .cmpbox{display:flex;flex-direction:column}
 .cmprow{display:flex;align-items:center;gap:8px;margin-top:6px;height:28px}
 .switch{position:relative;width:42px;height:22px;display:inline-block}
 .switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;inset:0;background:#cfd5df;border-radius:22px;cursor:pointer;transition:.15s}
+.slider{position:absolute;inset:0;background:#4a505a;border-radius:22px;cursor:pointer;transition:.15s}
 .slider:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
 .switch input:checked+.slider{background:var(--cmp)}
 .switch input:checked+.slider:before{transform:translateX(20px)}
 #cmpState{font-size:12px;font-weight:700}
 .ctx{width:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:9px}
 .ctx b{color:var(--ink)}
-.ctx .cb{color:var(--cur)}.ctx .co{color:var(--cmp-ink)}
-.chip{background:#e8f3ff;color:#1559a8;border-radius:14px;padding:3px 9px;font-weight:600;cursor:pointer;font-size:11.5px}
-.chip:hover{background:#d5e9ff}
+.ctx .cb{color:var(--cur-ink)}.ctx .co{color:var(--cmp-ink)}
+.chip{background:#1f3a5c;color:#a9d2ff;border-radius:12px;padding:3px 9px;font-weight:600;cursor:pointer;font-size:11.5px}
+.chip:hover{background:#28496f}
 .kpis{margin-bottom:12px}
 .kgroup{margin-bottom:12px}
-.kgroup h4{margin:0 0 6px 2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#475467}
+.kgroup h4{margin:0 0 6px 2px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .kgrid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 .kgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.kpi.tgt{border-top:3px solid #14365f}
-.kpi.tgt .f{color:#475467}
-.fbranch{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
-.fbranch h5{margin:2px 0 2px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#475467;text-align:center}
-.kpi .d small{font-size:9px;margin-left:1px}
-.fcac{margin-top:6px;padding:9px 8px;border-radius:8px;background:#f3f8ff;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12.5px;cursor:pointer;border:2px solid transparent}
-.fcac.active{border-color:var(--cur)}
-.fcac .fvc{color:var(--cmp-ink);font-size:11.5px;font-weight:600}
 .kpi{padding:12px 10px;text-align:center}
-.kpi .l{font-size:12px;font-weight:700;color:#344054}
-.kpi .v{font-size:22px;font-weight:600;margin-top:4px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.kpi.tgt{border-top:3px solid var(--cur)}
+.kpi .l{font-size:12px;font-weight:700;color:var(--ink2)}
+.kpi .v{font-size:22px;font-weight:600;margin-top:4px;letter-spacing:-.01em;overflow-wrap:anywhere;color:#fff}
 .kpi .f{font-size:10.5px;color:var(--muted);margin-top:2px}
 .kpi .cv{font-size:11.5px;margin-top:4px;color:var(--cmp-ink);font-weight:600}
 .kpi .d{font-size:11px;margin-top:2px;min-height:14px}
+.kpi .d small{font-size:9px;margin-left:1px}
 .up{color:var(--pos)}.down{color:var(--neg)}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
 .panel{padding:12px 14px;min-width:0}
-.panel h3{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center;color:#344054}
+.panel h3{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center;color:var(--ink2)}
 .panel h3 .co{color:var(--cmp-ink)}
 .panel .ctl{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
-.panel .ctl select{border:1px solid #d5dae3;border-radius:6px;padding:4px 7px;font-size:11.5px;background:#fff;font-family:inherit}
-.legend{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:#344054;margin-bottom:4px;flex-wrap:wrap}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.panel .ctl select{border-radius:6px;padding:4px 7px;font-size:11.5px}
+.legend{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:var(--ink2);margin-bottom:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-2px;border:1px solid rgba(255,255,255,.55)}
 .cbox{position:relative;height:230px}
 #pFunnel{grid-column:1/5;grid-row:span 2}
 #pTrend{grid-column:5/13}
@@ -92,55 +91,57 @@ body{font-family:"Segoe UI",Inter,Arial,sans-serif;background:var(--page);color:
 #pDist{grid-column:1/8}
 #pGauge{grid-column:8/13}
 #pTable{grid-column:1/-1}
-.fstage{padding:7px 8px;border-radius:8px;cursor:pointer;border:2px solid transparent}
-.fstage:hover{background:#f5f9ff}
-.fstage.active{border-color:var(--cur);background:#f0f7ff}
+.fstage{padding:7px 8px;border-radius:6px;cursor:pointer;border:2px solid transparent}
+.fstage:hover{background:#30343b}
+.fstage.active{border-color:var(--cur);background:#24364d}
 .fhead{display:flex;justify-content:space-between;font-weight:700;font-size:12.5px;gap:8px}
 .fhead .fv{font-weight:600}
 .fhead .fvc{font-weight:600;color:var(--cmp-ink);font-size:11.5px}
 .ftrack{display:flex;justify-content:center;margin:4px 0 2px}
-.fbar{height:18px;background:var(--cur);border-radius:4px;min-width:3px}
-.fbar.c{height:7px;background:var(--cmp)}
+.fbar{height:18px;background:var(--cur);border:1px solid var(--cur-ink);min-width:3px}
+.fbar.c{height:8px;background:var(--cmp);border-color:var(--cmp-ink)}
 .fmeta{font-size:11px;color:var(--muted);text-align:center;margin-top:2px}
 .fmeta .co{color:var(--cmp-ink)}
-.dscroll{overflow:auto;max-height:360px;border-radius:6px}
+.fbranch{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line2)}
+.fbranch h5{margin:2px 0 2px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:center}
+.fcac{margin-top:6px;padding:9px 8px;border-radius:6px;background:#22303f;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12.5px;cursor:pointer;border:2px solid transparent}
+.fcac.active{border-color:var(--cur)}
+.fcac .fvc{color:var(--cmp-ink);font-size:11.5px;font-weight:600}
+.dscroll{overflow:auto;max-height:360px}
 .dinner{position:relative}
-.tw{overflow:auto;max-height:620px}
+.tw{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:6px}
 tr.prow td:first-child{font-weight:700}
-tr.crow td:first-child{padding-left:30px;font-weight:500;color:#344054}
-tr.crow{background:#fcfdff}
+tr.crow td:first-child{padding-left:30px;font-weight:500;color:var(--ink2)}
+tr.crow{background:#2b2f36}
 tr.crow td{font-size:11.5px}
 .tog{display:inline-block;width:16px;cursor:pointer;color:var(--muted);font-weight:700;user-select:none}
 .tctl{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:11.5px;color:var(--muted)}
-.tctl select{border:1px solid #d5dae3;border-radius:6px;padding:5px 8px;font-size:12px;background:#fff;font-family:inherit;color:var(--ink)}
+.tctl select{border-radius:6px;padding:5px 8px;font-size:12px}
 .tctl .btn{padding:4px 9px;font-size:11px}
-.est{font-style:italic}
-.est::after{content:" est.";font-size:9px;font-style:normal;color:#8a6d00;font-weight:700}
-.tctl label.chk{display:flex;align-items:center;gap:5px;font-weight:600;color:#5c4a00;background:#fff6e0;border:1px solid #f0c96a;border-radius:6px;padding:4px 8px;cursor:pointer}
-.srcnote{font-size:11px;color:#475467;background:#f4f7fb;border-radius:7px;padding:6px 10px;margin:0 0 8px;text-align:center}
+.srcnote{font-size:11px;color:var(--ink2);background:#22262c;border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:0 0 8px;text-align:center}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
 th:first-child,td:first-child{text-align:left}
 td:first-child{max-width:340px;overflow:hidden;text-overflow:ellipsis}
-th{font-size:11px;font-weight:700;color:#344054;background:#fafbfc;position:sticky;top:0;cursor:pointer;user-select:none;z-index:1}
-th.sorted{color:var(--cur)}
+th{font-size:11px;font-weight:700;color:var(--ink2);background:#30343b;position:sticky;top:0;cursor:pointer;user-select:none;z-index:1}
+th.sorted{color:var(--cur-ink)}
 td .c1{color:var(--ink)}
-.cmpmode td .c1{color:#0f6fd6;font-weight:600}
+.cmpmode td .c1{color:var(--cur-ink);font-weight:600}
 td .c2{color:var(--cmp-ink);font-size:11px;margin-top:2px}
 tbody tr.row{cursor:pointer}
-tbody tr.row:hover{background:#f7faff}
-tbody tr.sel{background:#eaf4ff}
-tfoot td{font-weight:700;border-top:2px solid var(--ink);background:#fafbfc;position:sticky;bottom:0}
-.seg{display:inline-block;background:#edf4ff;color:#2457bd;border-radius:10px;padding:2px 7px;font-weight:600;font-size:11px}
+tbody tr.row:hover{background:#333840}
+tbody tr.sel{background:#1f3a5c}
+tfoot td{font-weight:700;border-top:2px solid var(--line2);background:#30343b;position:sticky;bottom:0}
+.seg{display:inline-block;background:#1f3a5c;color:#a9d2ff;border-radius:10px;padding:2px 7px;font-weight:600;font-size:11px}
 .note{font-size:11px;color:var(--muted);line-height:1.5}
 .gwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
 .gbox{position:relative;height:215px;width:100%}
 .glim{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
 .glim label{font-size:11px;font-weight:700;color:var(--muted)}
-.glim input[type=number]{display:block;margin-top:3px;width:150px;border:1px solid #d5dae3;border-radius:6px;padding:4px 7px;font-size:11.5px;font-family:inherit}
+.glim input[type=number]{display:block;margin-top:3px;width:150px;border-radius:6px;padding:4px 7px;font-size:11.5px}
 details{margin-top:12px;padding:12px 14px}
-details summary{cursor:pointer;font-weight:700;font-size:12px;color:#344054}
-details .body{margin-top:8px;font-size:12px;line-height:1.65;color:#344054}
+details summary{cursor:pointer;font-weight:700;font-size:12px;color:var(--ink2)}
+details .body{margin-top:8px;font-size:12px;line-height:1.65;color:var(--ink2)}
 details .body ul{margin:4px 0 8px 18px;padding:0}
 @media(max-width:1300px){.kgrid.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1100px){#pFunnel,#pTrend,#pMtd,#pDist,#pGauge{grid-column:1/-1;grid-row:auto}}
@@ -160,7 +161,7 @@ details .body ul{margin:4px 0 8px 18px;padding:0}
 <div class="card filters">
   <label>Date range
     <select id="period">
-      <option value="yesterday">Latest day</option>
+      <option value="yesterday">Yesterday</option>
       <option value="l7">Last 7 days</option>
       <option value="mtd">Month to date</option>
       <option value="all">All available</option>
@@ -210,7 +211,7 @@ details .body ul{margin:4px 0 8px 18px;padding:0}
     </div>
     <div class="legend cmpLegend hide"><span><i style="background:var(--cur)"></i>Selected period</span><span><i style="background:var(--cmp)"></i>Comparison period</span></div>
     <div id="funnel"></div>
-    <div class="note" style="margin-top:8px">Click a stage to rank the distribution chart and table by that metric. Installs, Leads and Account Opens are counted on the day they happen, so stages are not a strict single-user path.</div>
+    <div class="note" style="margin-top:8px">Click a stage to rank the distribution chart and table by that metric. Installs, Leads, AOs, E-KYCs and E-Signs are counted on the day they happen, so stages are not a strict single-user path.</div>
   </div>
 
   <div class="card panel" id="pTrend">
@@ -227,7 +228,7 @@ details .body ul{margin:4px 0 8px 18px;padding:0}
 
   <div class="card panel" id="pDist">
     <h3>Distribution</h3>
-    <div class="ctl">View by: <select id="viewBy"><option value="campaign">Campaign name</option><option value="channel">Channel</option><option value="day">Date</option><optgroup label="Meta ad level"><option value="metaAdsets">Ad set (Meta)</option><option value="metaAds">Creative / Ad (Meta)</option><option value="metaPlatforms">Platform (Meta)</option><option value="metaPlacements">Placement (Meta)</option></optgroup><optgroup label="Google (no ad group / ad data)"><option value="googleNetwork">Network (Google)</option></optgroup></select>
+    <div class="ctl">View by: <select id="viewBy"><option value="campaign">Campaign name</option><option value="channel">Channel</option><option value="day">Date</option><optgroup label="From Leads Data / AO Data (Leads &amp; AO only)"><option value="utmAd">Creative / Ad (Meta)</option><option value="utmMedium">Medium (App Install / Direct)</option></optgroup></select>
       Metric: <select id="distMetric"></select></div>
     <div class="legend cmpLegend hide"><span><i style="background:var(--cur)"></i>Selected period</span><span><i style="background:var(--cmp)"></i>Comparison period</span></div>
     <div class="dscroll" id="dScroll"><div class="dinner" id="dInner"><canvas id="cD"></canvas></div></div>
@@ -255,8 +256,7 @@ details .body ul{margin:4px 0 8px 18px;padding:0}
       <label>Breakdown (lower level) <select id="tLvl2"></select></label>
       <button type="button" class="btn" id="tExpand">Expand all</button>
       <button type="button" class="btn" id="tCollapse">Collapse all</button>
-      <button type="button" class="btn" id="tCsv" title="Download this table, with the current filters, levels, sort and comparison, as a CSV file (opens in Excel / Google Sheets)" style="background:#14365f;color:#fff;border-color:#14365f">⬇ Download CSV</button>
-      <label class="chk" title="Google Leads / AO exist only per campaign. Below campaign level they are split by share of installs and marked est."><input type="checkbox" id="gEst"> Estimate Google Leads / AO by network</label>
+      <button type="button" class="btn pri" id="tCsv" title="Download this table, with the current filters, levels, sort and comparison, as a CSV file (opens in Excel / Google Sheets)">⬇ Download CSV</button>
     </div>
     <div class="srcnote hide" id="tblSrc"></div>
     <div class="note" style="text-align:center;margin-bottom:6px" id="tblNote">Click a column to sort. Click a row to add or remove that campaign from the selection.</div>
@@ -291,24 +291,30 @@ const DATA_URL ='https://script.google.com/macros/s/AKfycbyMzGwetuUPz0Jklv-xOirQ
 /* Timezone of the Google Sheet. Date cells sent as full timestamps (e.g. 2026-11-04T18:30:00.000Z)
    are converted to this timezone first, so IST midnight is never read as the previous day. */
 const SHEET_TZ = 'Asia/Kolkata';
-/* Google Leads / AO exist only per campaign per day (Overall tab). By network they are ESTIMATED:
-   each campaign-day's Leads / AO are split across its networks by their share of installs
-   (falls back to clicks, then cost, if a campaign-day has no installs). Estimated values are marked "est.".
-   true = estimates shown when the page opens; the checkbox above the table switches them on/off. */
-const GOOGLE_EST_DEFAULT = true;
-const DEFAULT_PERIOD = 'yesterday';           // 'yesterday' = latest day in the sheet
+const DEFAULT_PERIOD = 'yesterday';           // 'yesterday' = yesterday in India time
+/* Channels ticked when the page opens and on "Reset filters".
+   ['Google', 'Meta'] = paid media only: matches the tracker's "Total" rows (Direct has no spend and is left out there).
+   [] = all channels, including Direct. */
+const DEFAULT_CHANNELS = ['Google', 'Meta'];
 /* Ratios are divisions (e.g. Clicks / Impressions).
    'percent' shows them ×100 with a % sign (2.86%); 'decimal' shows the raw result (0.0286). */
 const RATIO_DISPLAY = 'percent';
 const RATIO_DECIMALS = 2;
-/* Exact header names in row 1 of the sheet tab. */
-const COL = {
-  day: 'Day', campaign: 'Campaign Name', channel: 'Channel',
-  impressions: 'Impressions', clicks: 'Clicks', spend: 'Amount Spent', installs: 'Installs', leads: 'Leads', ao: 'Account Open'
+/* Accepted header names in row 1 of "Overall" (first one found is used, not case-sensitive). */
+const COLS = {
+  day: ['Day', 'Date'], campaign: ['Campaign Name', 'Campaign'], channel: ['Channel'],
+  impressions: ['Impressions'], clicks: ['Clicks'], spend: ['Amount Spent', 'Cost', 'Spend'], installs: ['Installs'],
+  leads: ['Leads'], ao: ['Account Open (AO)', 'Account Open', 'Account Opens', 'AO']
+};
+/* E-KYC / E-Sign sheet: ONLY E-KYC and E-Sign are taken from it, matched by Day + Channel + Campaign.
+   Cost, impressions, clicks and installs always come from "Overall", so nothing is double-counted. */
+const ES_COLS = {
+  day: ['Day', 'Date'], campaign: ['Campaign Name', 'Campaign'], channel: ['Channel'],
+  ekyc: ['E-KYC', 'eKYC', 'EKYC', 'E KYC'], esign: ['E-Sign', 'eSign', 'ESign', 'E Sign', 'E-Signs']
 };
 /* ===================================================================================== */
 
-const REQUIRED = Object.values(COL);
+const findCol = (headers, names) => { const low = (headers || []).map(h => String(h).trim().toLowerCase()); for (const n of names) { const i = low.indexOf(String(n).toLowerCase()); if (i !== -1) return i; } return -1; };
 const DIRECT = 'Direct';   // channel with no spend by design (people who saw the ads but came to the platform directly)
 const UNMAPPED = '(unmapped)', BLANKNAME = '(blank campaign name)';
 
@@ -374,9 +380,10 @@ function toISO(v) {
 /* ---------- model: turn the sheet table into records + data-quality meta ---------- */
 let CD = [], META = null, MIND = '', MAXD = '';
 function ingest(table, srcName){
-  const idx = {}; table.headers.forEach((h, i) => idx[String(h).trim()] = i);
-  const missing = REQUIRED.filter(c => !(c in idx));
-  if (missing.length) throw new Error('These required columns were not found: ' + missing.join(', ') + '. Row 1 of the sheet tab must contain these exact headers.');
+  const idx = {}; table.headers.forEach((h, i) => { const t = String(h).trim(); if (!(t in idx)) idx[t] = i; });
+  const COL = {}, missing = [];
+  Object.keys(COLS).forEach(k => { const i = findCol(table.headers, COLS[k]); if (i === -1) missing.push(COLS[k].join(' / ')); else COL[k] = String(table.headers[i]).trim(); });
+  if (missing.length) throw new Error('These columns were not found in row 1 of “' + srcName + '”: ' + missing.join(', ') + '.');
   const g = (r, n) => r[idx[n]];
   const det = detectDateOrder(table.rows.map(r => r[idx[COL.day]]));
   DATE_ORDER = det.order;
@@ -415,7 +422,7 @@ function ingest(table, srcName){
       Day: day, Campaign: name || BLANKNAME,
       Channel: ch && ch !== '#ERR' ? ch : UNMAPPED,
       Impressions: numOf(g(r, COL.impressions), COL.impressions), Clicks: numOf(g(r, COL.clicks), COL.clicks), Spend: numOf(g(r, COL.spend), COL.spend),
-      Installs: numOf(g(r, COL.installs), COL.installs), Leads: numOf(g(r, COL.leads), COL.leads), AO: numOf(g(r, COL.ao), COL.ao)
+      Installs: numOf(g(r, COL.installs), COL.installs), Leads: numOf(g(r, COL.leads), COL.leads), AO: numOf(g(r, COL.ao), COL.ao), EKYC: 0, ESign: 0
     };
     if (!name) M.blankName++;
     if (rec.Channel === UNMAPPED) { M.unmappedRows++; if (name) M.unmappedCampaigns.add(name); }
@@ -432,9 +439,15 @@ function ingest(table, srcName){
   M.totals = agg(rows);
   const byCh = {}; rows.forEach(r => byCh[r.Channel] = (byCh[r.Channel] || 0) + r.Spend);
   M.byChannel = byCh; M.unmappedCampaigns = [...M.unmappedCampaigns].sort();
-  const byMonth = {}; rows.forEach(r => { const k = r.Day.slice(0, 7); (byMonth[k] = byMonth[k] || { rows: 0, Spend: 0, Installs: 0, Leads: 0, AO: 0, days: new Set() }); const b = byMonth[k]; b.rows++; b.Spend += r.Spend; b.Installs += r.Installs; b.Leads += r.Leads; b.AO += r.AO; b.days.add(r.Day); });
-  M.byMonth = byMonth;
+  M.byMonth = monthTable(rows);
   return { rows, meta: M };
+}
+
+function monthTable(rows) {
+  const byMonth = {};
+  rows.forEach(r => { const k = r.Day.slice(0, 7); const b = byMonth[k] || (byMonth[k] = { rows: 0, Spend: 0, Installs: 0, Leads: 0, AO: 0, EKYC: 0, ESign: 0, days: new Set() });
+    b.rows++; b.Spend += r.Spend; b.Installs += r.Installs; b.Leads += r.Leads; b.AO += r.AO; b.EKYC += r.EKYC || 0; b.ESign += r.ESign || 0; b.days.add(r.Day); });
+  return byMonth;
 }
 
 /* ---------- date range engine ---------- */
@@ -476,7 +489,7 @@ function pick(range, f, opts) {
     (opts.ignoreChannel || !f.chans.size || f.chans.has(r.Channel)) &&
     (opts.ignoreCamps || !f.camps.size || f.camps.has(r.Campaign)));
 }
-const BASE = ['Spend','Impressions','Clicks','Installs','Leads','AO','V3','V15'];
+const BASE = ['Spend','Impressions','Clicks','Installs','Leads','AO','EKYC','ESign'];
 const div = (a, b) => b ? a / b : null;   // null shows as "—" (no divide-by-zero)
 function agg(rows) {
   const o = {}; BASE.forEach(k => o[k] = 0);
@@ -490,8 +503,10 @@ function agg(rows) {
   o.CPL    = div(o.Spend,    o.Leads);         // Cost / Leads
   o.L2AO   = div(o.AO,       o.Leads);         // Account Open / Leads
   o.AO_CAC = div(o.Spend,    o.AO);            // Cost / Account Open
-  o.HOOK   = div(o.V3,       o.Impressions);   // 3s video views / Impressions  (Meta ad level only)
-  o.HOLD   = div(o.V15,      o.V3);            // 15s video views / 3s video views
+  o.I2K    = div(o.EKYC,     o.Installs);      // E-KYC / Installs
+  o.K_CAC  = div(o.Spend,    o.EKYC);          // Cost / E-KYC
+  o.K2S    = div(o.ESign,    o.EKYC);          // E-Sign / E-KYC
+  o.S_CAC  = div(o.Spend,    o.ESign);         // Cost / E-Sign
   return o;
 }
 function groupBy(rows, key) { const g = {}; rows.forEach(r => (g[r[key]] = g[r[key]] || []).push(r)); return g; }
@@ -521,232 +536,160 @@ function delta(a, b, lower) {
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/* ---------- ad-level data (sent by the web app as data.breakdowns) ----------
-   DETAIL.MetaAd = "Ad Overall"      -> Meta campaign / ad set / ad (cost, installs, video views, Leads, AO)
-   DETAIL.Meta   = "META Placements" -> Meta platform / placement (cost, impressions, clicks, installs; no Leads / AO)
-   DETAIL.Google = "GOOGLE Networks" -> Google network (no ad group / ad data; Leads / AO estimated, see below) */
-const BDV = {   // Distribution views
-  metaAdsets:     { label: 'Ad set', plural: 'ad sets', channel: 'Meta', field: 'Group', src: 'MetaAd' },
-  metaAds:        { label: 'Creative / Ad', plural: 'ads', channel: 'Meta', field: 'Ad', src: 'MetaAd' },
-  metaPlatforms:  { label: 'Platform', plural: 'platforms', channel: 'Meta', field: 'Platform', src: 'Meta' },
-  metaPlacements: { label: 'Placement', plural: 'placements', channel: 'Meta', field: 'Placement', src: 'Meta' },
-  googleNetwork:  { label: 'Network', plural: 'networks', channel: 'Google', field: 'Placement', src: 'Google' }
-};
-let DETAIL = { Meta: null, Google: null, MetaAd: null };
-let BD = {};
-let ADPREP = null;   // how "Ad Overall" was mapped (see prepAdLevel)
-let TARGETS = null;  // target cards from the "T vs A" tab (data.targets)
-const isBDView = () => !!BDV[$('viewBy').value];
+/* ---------- extra sources sent by the web app ----------
+   ESIGN = "Overall" of the E-KYC / E-Sign sheet -> E-KYC + E-Sign added to the main rows (Day + Channel + Campaign)
+   UTM   = "Leads Data" + "AO Data", counted per Day + Channel + Campaign + Ad + Medium by the web app
+           -> Creative / Ad (Meta) and Medium views. These tabs have no cost, so only Leads, AO and Leads to AO % exist there. */
+let ESIGN = null;
+let UTM = null;
+let TARGETS = null;   // target cards from the "T vs A" tab (data.targets)
+let IGNORED = new Set();
 const normName = v => String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim();
-const chNorm = v => { const t = normName(v); if (!t) return ''; if (/\b(meta|facebook|instagram|fb|ig)\b/.test(t)) return 'Meta'; if (/\b(google|youtube|adwords)\b/.test(t)) return 'Google'; return String(v).trim(); };
-function withDates(t, fn) {   // run fn with DATE_ORDER detected from this table's Day column
-  const saved = DATE_ORDER, i = (t.headers || []).indexOf('Day');
-  DATE_ORDER = detectDateOrder((t.rows || []).map(r => r[i])).order;
-  try { return fn(); } finally { DATE_ORDER = saved; }
-}
-function parseDetail(t, channel) {
-  if (!t) return { error: 'No ' + channel + ' ad-level data in the web app response – paste the new Code.gs and deploy a new version.' };
-  if (t.error) return { error: t.error };
-  const idx = {}; (t.headers || []).forEach((h, i) => idx[String(h).trim()] = i);
-  const has = t.has || {};
-  const n = (r, k, ok) => ok === false ? NaN : (Number(r[idx[k]]) || 0);
-  return withDates(t, () => {
-    const rows = []; let badDates = 0;
-    (t.rows || []).forEach(r => {
-      const d = toISO(r[idx.Day]);
-      if (!d) { badDates++; return; }
-      rows.push({ Day: d, Channel: channel, Campaign: String(r[idx.Campaign]).trim(), Group: String(r[idx.Group]).trim(), Ad: String(r[idx.Ad]).trim(),
-        Platform: String(r[idx.Platform]).trim(), Placement: String(r[idx.Placement]).trim(),
-        Spend: n(r, 'Spend'), Impressions: n(r, 'Impressions'), Clicks: n(r, 'Clicks'),
-        Installs: n(r, 'Installs', has.installs),
-        Leads: NaN, AO: NaN, V3: NaN, V15: NaN });   // not in these tabs
-    });
-    return { rows, sheetName: t.sheetName || '', badDates, check: t.check || null, has };
-  });
-}
-function parseAdOverall(t) {
-  if (!t) return { error: 'No “Ad Overall” data in the web app response – paste the new Code.gs and deploy a new version.' };
-  if (t.error) return { error: t.error };
-  const idx = {}; (t.headers || []).forEach((h, i) => idx[String(h).trim()] = i);
-  const has = t.has || {};
-  const n = (r, k, ok) => ok === false ? NaN : (Number(r[idx[k]]) || 0);
-  return withDates(t, () => {
-    const rows = []; let badDates = 0;
-    (t.rows || []).forEach(r => {
-      const d = toISO(r[idx.Day]);
-      if (!d) { badDates++; return; }
-      rows.push({ Day: d, Channel: chNorm(r[idx.Channel]), Campaign: String(r[idx.Campaign]).trim(), Group: String(r[idx.Group]).trim(), Ad: String(r[idx.Ad]).trim(),
-        Platform: '(not in Ad Overall)', Placement: '(not in Ad Overall)',
-        Spend: n(r, 'Spend'), Impressions: n(r, 'Impressions'), Clicks: n(r, 'Clicks'), Installs: n(r, 'Installs', has.installs),
-        Leads: n(r, 'Leads', has.leads), AO: n(r, 'AO', has.ao), V3: n(r, 'V3', has.v3), V15: n(r, 'V15', has.v15) });
-    });
-    return { rows, sheetName: t.sheetName || 'Ad Overall', badDates, check: t.check || null, has };
-  });
-}
-function parseBreakdowns(b) {
-  DETAIL = { Meta: null, Google: null, MetaAd: null };
-  const none = msg => { DETAIL.Meta = DETAIL.Google = DETAIL.MetaAd = { error: msg }; };
-  if (!b) none('No ad-level data in the web app response yet – paste the new Code.gs and deploy a new version.');
-  else if (b.error) none(b.error);
-  else if (!b.meta && !b.google && !b.metaAd) none('The web app sends the old ad-level format – paste the new Code.gs and deploy a new version.');
-  else { DETAIL.Meta = parseDetail(b.meta, 'Meta'); DETAIL.Google = parseDetail(b.google, 'Google'); DETAIL.MetaAd = parseAdOverall(b.metaAd); }
-  const out = {};
-  Object.keys(BDV).forEach(k => { out[k] = DETAIL[BDV[k].src]; });
-  return out;
-}
-/* Make the ad-level tabs line up with the Overall tab:
-   1. campaign names are rewritten to the Overall spelling (ignoring case / extra spaces), so filters and estimates match;
-   2. "Ad Overall" has no Channel column, so each campaign's channel is taken from Overall; only Meta rows are kept
-      (a campaign not in Overall is kept as Meta only if it has an ad set – only Meta has ad sets). */
-function prepAdLevel(mainRows) {
-  ADPREP = null;
-  const canon = {}, chOf = {};
-  mainRows.forEach(r => {
-    const k = normName(r.Campaign); if (!canon[k]) canon[k] = r.Campaign;
-    if (r.Channel && r.Channel !== UNMAPPED) (chOf[k] = chOf[k] || new Set()).add(r.Channel);
-  });
-  ['Meta', 'Google'].forEach(key => { const d = DETAIL[key]; if (d && !d.error) d.rows.forEach(r => { const c = canon[normName(r.Campaign)]; if (c) r.Campaign = c; }); });
-  const A = DETAIL.MetaAd;
-  if (!A || A.error) return;
-  const lo = mainRows.length ? mainRows[0].Day : '', hi = mainRows.length ? mainRows[mainRows.length - 1].Day : '';
-  const S = { meta: 0, guessed: 0, other: 0, otherSpend: 0, otherLeads: 0, otherCh: {}, unknown: 0, unknownIn: 0, unknownInSpend: 0, unknownInLeads: 0, unknownSamples: [] };
-  const keep = [];
-  A.rows.forEach(r => {
-    const k = normName(r.Campaign);
-    let ch = r.Channel;
-    if (!ch && chOf[k]) ch = chOf[k].has('Meta') ? 'Meta' : [...chOf[k]][0];
-    if (!ch && r.Group !== '(no ad set)' && r.Group !== '(not set)' && r.Group !== '') { ch = 'Meta'; S.guessed++; }
-    if (canon[k]) r.Campaign = canon[k];
-    if (ch === 'Meta') { r.Channel = 'Meta'; keep.push(r); S.meta++; return; }
-    if (ch) { S.other++; S.otherSpend += r.Spend || 0; S.otherLeads += r.Leads || 0; S.otherCh[ch] = (S.otherCh[ch] || 0) + 1; return; }
-    S.unknown++;
-    if (r.Day >= lo && r.Day <= hi) {
-      S.unknownIn++; S.unknownInSpend += r.Spend || 0; S.unknownInLeads += r.Leads || 0;
-      if (S.unknownSamples.length < 4 && !S.unknownSamples.includes(r.Campaign)) S.unknownSamples.push(r.Campaign);
-    }
-  });
-  A.rows = keep;
-  ADPREP = S;
-}
-/* reconciliation line under the Distribution chart: range totals + what the tab had that is not in the chart */
-function bdCheckNote(src, curRows, cmpRows) {
-  const sum = rows => rows.reduce((t, r) => t + (Number(r.Spend) || 0), 0);
-  let t = ' Cost in selected range: ' + money(sum(curRows)) + (cmpRows ? ' (comparison ' + money(sum(cmpRows)) + ')' : '') + '.';
-  const c = src.check;
-  if (c) {
-    const left = [];
-    if (c.spendIgnored) left.push('ignored campaigns ' + money(c.spendIgnored) + ' (' + c.ignoredRows + ' rows)');
-    if (c.spendNoCampaign) left.push('rows without campaign name ' + money(c.spendNoCampaign));
-    if (c.spendNoDay) left.push('rows without a date ' + money(c.spendNoDay));
-    t += ' Whole tab, all dates: ' + money(c.spendTab) + (left.length ? '; left out: ' + left.join(', ') + '.' : ', nothing left out.');
-  }
-  return t;
-}
-/* ad-level rows for a date range with the top filters applied; srcs = which DETAIL tables to use */
-function detailPick(range, f, srcs) {
-  const out = [];
-  (srcs || ['Meta', 'Google']).forEach(key => {
-    const d = DETAIL[key];
-    if (!d || d.error) return;
-    d.rows.forEach(r => { if (inR(r.Day, range) && (!f.chans.size || f.chans.has(r.Channel)) && (!f.camps.size || f.camps.has(r.Campaign))) out.push(r); });
-  });
-  return out;
-}
-/* ---------- Google Leads / AO estimates (campaign-day totals from Overall, split across networks by share of installs) ---------- */
-const EST_KEYS = ['Leads', 'I2L', 'CPL', 'AO', 'L2AO', 'AO_CAC'];
-let GEST = null;   // { campDays, matched, unmatched, Leads: {overall, allocated}, AO: {...}, unmatchedSamples }
-function allocGoogleEst(mainRows) {
-  GEST = null;
-  const d = DETAIL.Google;
-  if (!d || d.error) return;
-  const tot = {};                                                   // Overall: Google Leads / AO per Day|Campaign
-  mainRows.forEach(r => { if (r.Channel !== 'Google') return; const k = r.Day + '|' + r.Campaign; const t = tot[k] || (tot[k] = { Leads: 0, AO: 0 }); t.Leads += r.Leads || 0; t.AO += r.AO || 0; });
-  const grp = {};
-  d.rows.forEach(r => { (grp[r.Day + '|' + r.Campaign] = grp[r.Day + '|' + r.Campaign] || []).push(r); });
-  const S = { campDays: 0, matched: 0, unmatched: 0, unmatchedSamples: [], Leads: { overall: 0, allocated: 0 }, AO: { overall: 0, allocated: 0 } };
-  Object.keys(tot).forEach(k => { S.Leads.overall += tot[k].Leads; S.AO.overall += tot[k].AO; });
-  Object.keys(grp).forEach(k => {
-    const rows = grp[k], t = tot[k];
-    S.campDays++;
-    rows.forEach(r => { r.Leads_est = 0; r.AO_est = 0; });
-    if (!t) { S.unmatched++; if (S.unmatchedSamples.length < 4) S.unmatchedSamples.push(lblFull(rows[0].Day) + ' · ' + rows[0].Campaign); return; }
-    S.matched++;
-    const base = ['Installs', 'Clicks', 'Spend'].find(f => rows.reduce((a, r) => a + (Number(r[f]) || 0), 0) > 0);
-    if (!base) return;                                              // no installs, clicks or cost on any row: cannot split
-    const sum = rows.reduce((a, r) => a + (Number(r[base]) || 0), 0);
-    rows.forEach(r => { const w = (Number(r[base]) || 0) / sum; r.Leads_est = t.Leads * w; r.AO_est = t.AO * w; });
-    S.Leads.allocated += t.Leads; S.AO.allocated += t.AO;
-  });
-  GEST = S;
-  applyGoogleEst();
-}
-function applyGoogleEst() {
-  const d = DETAIL.Google; if (!d || d.error || !GEST) return;
-  const on = $('gEst').checked;
-  d.rows.forEach(r => { r.est = on; r.Leads = on ? r.Leads_est : NaN; r.AO = on ? r.AO_est : NaN; });
-}
-const gEstOn = () => !!(GEST && $('gEst').checked);
-const hasEst = rows => !!(rows && rows.some(r => r.est));
+const chNorm = v => { const t = normName(v); if (!t) return ''; if (/\b(meta|facebook|instagram|fb|ig)\b/.test(t)) return 'Meta'; if (/\b(google|youtube|adwords)\b/.test(t)) return 'Google'; if (/\bdirect\b/.test(t)) return 'Direct'; return String(v).trim(); };
+function canonMap(rows) { const m = {}; rows.forEach(r => { const k = normName(r.Campaign); if (!m[k]) m[k] = r.Campaign; }); return m; }
 
-/* metrics META Placements / GOOGLE Networks have themselves (no Leads / AO) */
-const BD_KEYS = ['Spend', 'Impressions', 'Clicks', 'CTR', 'CPC', 'CPM', 'Installs', 'CPI', 'C2I'];
+function mergeEsign(model, t) {
+  const M = model.meta;
+  if (!t) { ESIGN = { error: 'The web app does not send the E-KYC / E-Sign sheet yet – paste the new Code.gs and deploy a new version.' }; return; }
+  if (t.error) { ESIGN = { error: 'E-KYC / E-Sign sheet: ' + t.error }; return; }
+  const c = {}; Object.keys(ES_COLS).forEach(k => c[k] = findCol(t.headers, ES_COLS[k]));
+  const miss = ['day', 'campaign', 'channel', 'esign'].filter(k => c[k] === -1).map(k => ES_COLS[k][0]);
+  if (miss.length) { ESIGN = { error: 'E-KYC / E-Sign sheet “' + (t.sheetName || '') + '” is missing: ' + miss.join(', ') + '.' }; return; }
+  const S = ESIGN = { error: null, sheetName: t.sheetName || 'Overall', hasEkyc: c.ekyc !== -1, rows: 0, matched: 0, added: 0, outOfRange: 0, outSamples: [],
+    ignored: 0, skippedDate: 0, skippedSamples: [], dups: 0, nonNumeric: 0, nonNumericSamples: [], tot: { EKYC: 0, ESign: 0 } };
+  const nOf = v => {
+    if (v == null || v === '') return 0;
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    const x = String(v).replace(/[,₹\s]/g, ''); if (x === '' || x === '-') return 0;
+    const f = Number(x); if (isFinite(f)) return f;
+    S.nonNumeric++; if (S.nonNumericSamples.length < 4) S.nonNumericSamples.push(String(v)); return 0;
+  };
+  const saved = DATE_ORDER; DATE_ORDER = detectDateOrder((t.rows || []).map(r => r[c.day])).order;
+  const sums = {}, seen = {};
+  try {
+    (t.rows || []).forEach(r => {
+      const K = c.ekyc === -1 ? 0 : nOf(r[c.ekyc]), E = nOf(r[c.esign]);
+      const day = toISO(r[c.day]);
+      if (!day) { if (K || E) { S.skippedDate++; if (S.skippedSamples.length < 5) S.skippedSamples.push(String(r[c.day])); } return; }
+      const camp = String(r[c.campaign] == null ? '' : r[c.campaign]).trim() || BLANKNAME;
+      if (IGNORED.has(camp.toLowerCase())) { S.ignored += E; return; }
+      const ch = chNorm(r[c.channel]) || UNMAPPED;
+      const k = day + '|' + ch + '|' + normName(camp);
+      if (seen[k]) S.dups++; seen[k] = 1;
+      const x = sums[k] || (sums[k] = { Day: day, Channel: ch, Campaign: camp, EKYC: 0, ESign: 0 });
+      x.EKYC += K; x.ESign += E; S.rows++;
+    });
+  } finally { DATE_ORDER = saved; }
+  const rows = model.rows, byKey = {}, canon = canonMap(rows);
+  rows.forEach(r => { byKey[r.Day + '|' + r.Channel + '|' + normName(r.Campaign)] = r; });
+  Object.keys(sums).forEach(k => {
+    const x = sums[k];
+    if (!x.EKYC && !x.ESign) return;
+    const hit = byKey[k];
+    if (hit) { hit.EKYC += x.EKYC; hit.ESign += x.ESign; S.matched++; S.tot.EKYC += x.EKYC; S.tot.ESign += x.ESign; return; }
+    if (x.Day < M.dateMin || x.Day > M.dateMax) { S.outOfRange++; if (S.outSamples.length < 5) S.outSamples.push(lblFull(x.Day) + ' · ' + x.Campaign); return; }
+    // in range but no matching "Overall" row: kept (with ₹0 cost) so no E-Sign is lost
+    const r = { Day: x.Day, Campaign: canon[normName(x.Campaign)] || x.Campaign, Channel: x.Channel, Impressions: 0, Clicks: 0, Spend: 0, Installs: 0, Leads: 0, AO: 0, EKYC: x.EKYC, ESign: x.ESign };
+    rows.push(r); byKey[k] = r; S.added++; S.tot.EKYC += x.EKYC; S.tot.ESign += x.ESign;
+  });
+  rows.sort((a, b) => a.Day < b.Day ? -1 : a.Day > b.Day ? 1 : 0);
+  M.rows = rows.length; M.campaigns = new Set(rows.map(r => r.Campaign)).size; M.totals = agg(rows); M.byMonth = monthTable(rows);
+}
 
-/* ---------- metric catalogue: [label, key, format, lowerIsBetter, formula] ---------- */
-const ALL_METRICS = [   // [label, key, format, lowerIsBetter, formula, flag, group]
+function parseUTM(u, mainRows) {
+  UTM = { rows: [], Leads: null, AO: null, error: null };
+  if (!u) { UTM.error = 'The web app does not send Leads Data / AO Data yet – paste the new Code.gs and deploy a new version.'; return; }
+  if (u.error) { UTM.error = u.error; return; }
+  const canon = canonMap(mainRows);
+  [['Leads', u.leads], ['AO', u.ao]].forEach(([kind, t]) => {
+    if (!t) { UTM[kind] = { error: 'not sent by the web app' }; return; }
+    if (t.error) { UTM[kind] = { error: t.error }; return; }
+    const i = {}; (t.headers || []).forEach((h, j) => i[h] = j);
+    let badDates = 0;
+    (t.rows || []).forEach(r => {
+      const d = toISO(r[i.Day]); if (!d) { badDates++; return; }
+      const camp = String(r[i.Campaign] == null ? '' : r[i.Campaign]).trim(), n = Number(r[i.Count]) || 0;
+      UTM.rows.push({ Day: d, Channel: chNorm(r[i.Channel]) || '(not set)', Campaign: canon[normName(camp)] || camp,
+        Ad: String(r[i.Ad] == null ? '' : r[i.Ad]).trim() || '(not set)', Medium: String(r[i.Medium] == null ? '' : r[i.Medium]).trim() || '(not set)',
+        Spend: NaN, Impressions: NaN, Clicks: NaN, Installs: NaN, EKYC: NaN, ESign: NaN,   // not in these tabs -> "—"
+        Leads: kind === 'Leads' ? n : 0, AO: kind === 'AO' ? n : 0 });
+    });
+    UTM[kind] = { sheetName: t.sheetName || kind, check: t.check || null, has: t.has || {}, badDates };
+  });
+  if (UTM.Leads && UTM.Leads.error && UTM.AO && UTM.AO.error) UTM.error = 'Leads Data: ' + UTM.Leads.error + ' · AO Data: ' + UTM.AO.error;
+}
+/* Leads Data / AO Data rows for a range with the top filters; chans = channels this view allows (null = any) */
+function utmPick(range, f, chans) {
+  if (!UTM || UTM.error) return [];
+  return UTM.rows.filter(r => inR(r.Day, range) && (!chans || chans.includes(r.Channel)) &&
+    (!f.chans.size || f.chans.has(r.Channel)) && (!f.camps.size || f.camps.has(r.Campaign)));
+}
+/* check line: Leads / AO counted from the UTM tabs vs the Overall tab, same filters */
+function utmRecon(range, f, chans) {
+  const ch = chans ? chans.filter(c => !f.chans.size || f.chans.has(c)) : null;
+  if (ch && !ch.length) return '';
+  const u = agg(utmPick(range, f, chans)), o = agg(pick(range, ch ? { chans: new Set(ch), camps: f.camps } : f));
+  const d = (a, b) => Math.abs(a - b) < 0.5 ? ' ✓' : ' (' + (a > b ? '+' : '−') + num(Math.abs(a - b)) + ')';
+  return ' Check vs Overall (' + (ch ? ch.join(' + ') : 'same filters') + '): Leads ' + num(u.Leads) + ' vs ' + num(o.Leads) + d(u.Leads, o.Leads) + ' · AO ' + num(u.AO) + ' vs ' + num(o.AO) + d(u.AO, o.AO) + '.';
+}
+const BDV = {   // Distribution views built from Leads Data / AO Data
+  utmAd:     { label: 'Creative / Ad', plural: 'creatives', field: 'Ad', chans: ['Meta'] },
+  utmMedium: { label: 'Medium', plural: 'mediums', field: 'Medium', chans: null }
+};
+const isBDView = () => !!BDV[$('viewBy').value];
+const UTM_KEYS = ['Leads', 'AO', 'L2AO'];
+const hasEst = () => false;
+
+/* ---------- metric catalogue: [label, key, format, lowerIsBetter, formula, flag, group] ----------
+   flag: needMeta = shown only when Meta is in the channel selection; needEkyc = only if the E-Sign sheet has an E-KYC column */
+const ALL_METRICS = [
   ['Cost', 'Spend', 'money', false, 'Amount Spent', '', 'top'],
   ['Impressions', 'Impressions', 'num', false, '', '', 'top'],
   ['Clicks', 'Clicks', 'num', false, '', '', 'top'],
   ['CTR', 'CTR', 'rate', false, 'Clicks ÷ Impressions', '', 'top'],
   ['CPC', 'CPC', 'unit', true, 'Cost ÷ Clicks', '', 'top'],
-  ['CPM', 'CPM', 'unit', true, 'Cost ÷ Impressions × 1,000', 'metaOnly', 'top'],
+  ['CPM', 'CPM', 'unit', true, 'Cost ÷ Impressions × 1,000', 'needMeta', 'top'],
   ['Installs', 'Installs', 'num', false, '', '', 'top'],
   ['CPI', 'CPI', 'unit', true, 'Cost ÷ Installs', '', 'top'],
-  ['Click to Install', 'C2I', 'rate', false, 'Installs ÷ Clicks', '', 'top'],
+  ['IR (Click to Install)', 'C2I', 'rate', false, 'Installs ÷ Clicks', '', 'top'],
   ['Leads', 'Leads', 'num', false, '', '', 'leads'],
   ['Installs to Leads %', 'I2L', 'rate', false, 'Leads ÷ Installs', '', 'leads'],
   ['CPL', 'CPL', 'unit', true, 'Cost ÷ Leads', '', 'leads'],
   ['Account Open (AO)', 'AO', 'num', false, '', '', 'leads'],
   ['Leads to AO %', 'L2AO', 'rate', false, 'AO ÷ Leads', '', 'leads'],
-  ['AO CAC', 'AO_CAC', 'unit', true, 'Cost ÷ AO', '', 'leads']
+  ['AO CAC', 'AO_CAC', 'unit', true, 'Cost ÷ AO', '', 'leads'],
+  ['E-KYC', 'EKYC', 'num', false, '', 'needEkyc', 'esign'],
+  ['Installs to E-KYC %', 'I2K', 'rate', false, 'E-KYC ÷ Installs', 'needEkyc', 'esign'],
+  ['Cost per E-KYC', 'K_CAC', 'unit', true, 'Cost ÷ E-KYC', 'needEkyc', 'esign'],
+  ['E-Sign', 'ESign', 'num', false, '', '', 'esign'],
+  ['E-KYC to E-Sign %', 'K2S', 'rate', false, 'E-Sign ÷ E-KYC', 'needEkyc', 'esign'],
+  ['E-Sign CAC', 'S_CAC', 'unit', true, 'Cost ÷ E-Sign', '', 'esign']
 ];
-const KGROUPS = [['top', 'Top of funnel'], ['leads', 'Leads → Account Open']];
-/* extra columns that exist only in "Ad Overall" (Meta campaign / ad set / ad views) – not on the KPI cards */
-const VIDEO_METRICS = [
-  ['3s Video Views', 'V3', 'num', false, '', '', 'video'],
-  ['Hook rate', 'HOOK', 'rate', false, '3s Views ÷ Impressions', '', 'video'],
-  ['15s Video Views', 'V15', 'num', false, '', '', 'video'],
-  ['Hold rate', 'HOLD', 'rate', false, '15s Views ÷ 3s Views', '', 'video']
-];
-/* which metrics a source can show:
-   Overall = all (CPM only when Meta is the only channel); Ad Overall = all + video (Meta only, so CPM always);
-   META Placements alone = top of funnel (CPM always); GOOGLE Networks = top of funnel + estimated Leads / AO when the switch is on;
-   both placement tabs = top of funnel, plus Leads / AO columns when Google estimates are on */
-function metricsFor(mode, f) {
-  const google = !f || !f.chans.size || f.chans.has('Google');
-  if (mode === 'MetaAd') return ALL_METRICS.concat(VIDEO_METRICS);
-  if (mode === 'Meta') return ALL_METRICS.filter(m => BD_KEYS.includes(m[1]));
-  if (mode === 'Google') return ALL_METRICS.filter(m => m[1] !== 'CPM' && (BD_KEYS.includes(m[1]) || (gEstOn() && EST_KEYS.includes(m[1]))));
-  if (mode === 'Pl') return METRICS.filter(m => BD_KEYS.includes(m[1]) || (gEstOn() && google && EST_KEYS.includes(m[1])));
-  return METRICS;
+const KGROUPS = [['top', 'Top of funnel'], ['leads', 'Leads → Account Open'], ['esign', 'E-KYC → E-Sign']];
+function visibleMetric(m) {
+  if (m[5] === 'needMeta' && state.chans.size && !state.chans.has('Meta')) return false;
+  if (m[6] === 'esign' && (!ESIGN || ESIGN.error)) return false;
+  if (m[5] === 'needEkyc' && !(ESIGN && ESIGN.hasEkyc)) return false;
+  return true;
 }
-/* CPM only when Meta is the only channel ticked */
-const metaOnly = () => state.chans.size === 1 && state.chans.has('Meta');
-let METRICS = ALL_METRICS.filter(m => m[5] !== 'metaOnly');
+function metricsFor(mode) { return mode === 'UTM' ? ALL_METRICS.filter(m => UTM_KEYS.includes(m[1])) : METRICS; }
+let METRICS = ALL_METRICS.filter(m => m[5] !== 'needMeta' && m[6] !== 'esign');
 function refreshMetrics() {
-  METRICS = ALL_METRICS.filter(m => m[5] !== 'metaOnly' || metaOnly());
+  METRICS = ALL_METRICS.filter(visibleMetric);
   ['tmT', 'tmM', 'distMetric'].forEach(id => {
     const sel = $(id), cur = sel.value; sel.innerHTML = '';
-    const list = id === 'distMetric' && isBDView() ? metricsFor(BDV[$('viewBy').value].src) : METRICS;
+    const list = id === 'distMetric' && isBDView() ? metricsFor('UTM') : METRICS;
     list.forEach(m => { const o = document.createElement('option'); o.value = m[1]; o.textContent = m[0]; sel.appendChild(o); });
-    sel.value = list.some(m => m[1] === cur) ? cur : (id === 'tmM' ? 'AO' : 'Spend');
+    sel.value = list.some(m => m[1] === cur) ? cur : (id === 'tmM' ? 'AO' : id === 'distMetric' && isBDView() ? 'Leads' : 'Spend');
   });
-  if (!METRICS.concat(VIDEO_METRICS).some(m => m[1] === state.sortKey) && state.sortKey !== 'Name' && state.sortKey !== 'Channel') state.sortKey = 'Spend';
+  if (!METRICS.some(m => m[1] === state.sortKey) && state.sortKey !== 'Name' && state.sortKey !== 'Channel') state.sortKey = 'Spend';
   if (state.focus && !METRICS.some(m => m[1] === state.focus)) state.focus = null;
 }
-const mDef = key => ALL_METRICS.find(m => m[1] === key) || VIDEO_METRICS.find(m => m[1] === key) || ALL_METRICS[0];
+const mDef = key => ALL_METRICS.find(m => m[1] === key) || ALL_METRICS[0];
 const labelFor = (def, v) => bad(v) ? '' : def[2] === 'money' ? '₹' + compact(v) : def[2] === 'unit' ? (v >= 1000 ? '₹' + compact(v) : '₹' + v.toFixed(0)) : def[2] === 'rate' ? rate(v) : compact(v);
 const tickFor = def => v => def[2] === 'rate' ? (RATIO_DISPLAY === 'percent' ? +(v * 100).toFixed(2) + '%' : +v.toFixed(4)) : (def[2] === 'money' || def[2] === 'unit' ? '₹' : '') + compact(v);
-const COLORS = { cur: '#1a8cff', curDim: '#c9e2ff', cmp: '#f28c28', cmpDim: '#fbd9b8', curInk: '#0f5fb8', cmpInk: '#b45f0e' };
+/* blue = selected period, pink = comparison period (dark theme) */
+const COLORS = { cur: '#3d9bff', curDim: '#1d4470', curEdge: '#b3dbff', cmp: '#ff4fa3', cmpDim: '#6e2a4c', cmpEdge: '#ffc0dd', curInk: '#8cc6ff', cmpInk: '#ff8cc4' };
 
 const charts = {};
 const killChart = k => { if (charts[k]) { charts[k].destroy(); charts[k] = null; } };
@@ -754,6 +697,10 @@ const killChart = k => { if (charts[k]) { charts[k].destroy(); charts[k] = null;
 /* ---------- chart helpers ---------- */
 Chart.defaults.font.family = '"Segoe UI",Inter,Arial,sans-serif';
 Chart.defaults.font.size = 11;
+Chart.defaults.color = '#c3c8d0';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+Object.assign(Chart.defaults.plugins.tooltip, { backgroundColor: '#111316', borderColor: '#4a505a', borderWidth: 1, titleColor: '#ffffff', bodyColor: '#e8eaee', cornerRadius: 0 });
+Chart.defaults.plugins.legend.labels.color = '#e8eaee';
 Chart.register({
   id: 'valueLabels',
   afterDatasetsDraw(chart, args, o) {
@@ -764,7 +711,7 @@ Chart.register({
       const meta = chart.getDatasetMeta(di); if (meta.hidden) return;
       meta.data.forEach((el, i) => {
         const v = ds.data[i]; if (bad(v)) return;
-        ctx.save(); ctx.fillStyle = (o.colors && o.colors[di]) || '#344054'; ctx.font = '600 10px "Segoe UI",Arial,sans-serif';
+        ctx.save(); ctx.fillStyle = (o.colors && o.colors[di]) || '#c3c8d0'; ctx.font = '600 10px "Segoe UI",Arial,sans-serif';
         if (o.horizontal) { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(o.fmt(v), el.x + 4, el.y); }
         else if (o.below === di) { ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(o.fmt(v), el.x, el.y + (o.offset || 3)); }
         else { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(o.fmt(v), el.x, el.y - (o.offset || 3)); }
@@ -779,12 +726,12 @@ Chart.register({
     const m = chart.getDatasetMeta(0).data[0]; if (!m) return;
     const ctx = chart.ctx, cx = m.x, cy = m.y, r = (m.innerRadius + m.outerRadius) / 2;
     ctx.save(); ctx.textAlign = 'center';
-    ctx.fillStyle = '#1a2230'; ctx.font = '700 22px "Segoe UI",Arial,sans-serif'; ctx.fillText(o.main, cx, cy - 24);
-    ctx.fillStyle = o.color || '#667085'; ctx.font = '700 11px "Segoe UI",Arial,sans-serif'; ctx.fillText(o.sub, cx, cy - 7);
+    ctx.fillStyle = '#ffffff'; ctx.font = '700 22px "Segoe UI",Arial,sans-serif'; ctx.fillText(o.main, cx, cy - 24);
+    ctx.fillStyle = o.color || '#959cab'; ctx.font = '700 11px "Segoe UI",Arial,sans-serif'; ctx.fillText(o.sub, cx, cy - 7);
     [[cx - r, o.left], [cx + r, o.right]].forEach(([x, t]) => {
-      ctx.fillStyle = '#344054'; ctx.font = '700 11px "Segoe UI",Arial,sans-serif'; ctx.fillText(t[0], x, cy + 17);
+      ctx.fillStyle = '#c3c8d0'; ctx.font = '700 11px "Segoe UI",Arial,sans-serif'; ctx.fillText(t[0], x, cy + 17);
       ctx.font = '600 11px "Segoe UI",Arial,sans-serif'; ctx.fillText(t[1], x, cy + 31);
-      if (t[2]) { ctx.fillStyle = '#667085'; ctx.font = '500 10px "Segoe UI",Arial,sans-serif'; ctx.fillText(t[2], x, cy + 44); }
+      if (t[2]) { ctx.fillStyle = '#959cab'; ctx.font = '500 10px "Segoe UI",Arial,sans-serif'; ctx.fillText(t[2], x, cy + 44); }
     });
     ctx.restore();
   }
@@ -844,7 +791,7 @@ function syncRangeInputs() {
   $('cmpState').style.color = on ? 'var(--cmp-ink)' : 'var(--muted)';
 }
 function resetAll() {
-  $('period').value = DEFAULT_PERIOD; state.chans.clear(); state.camps.clear(); $('campSearch').value = ''; $('chanSearch').value = '';
+  $('period').value = DEFAULT_PERIOD; state.chans = new Set(DEFAULT_CHANNELS.filter(c => chanUniverse().includes(c))); state.camps.clear(); $('campSearch').value = ''; $('chanSearch').value = '';
   $('cmpOn').checked = false; $('cmpMode').value = 'prev';
   state.focus = null; state.sortKey = 'Spend'; state.sortDir = -1; refreshMetrics(); $('distMetric').value = 'Spend'; $('viewBy').value = 'campaign';
   syncRangeInputs(); renderChanList(); renderCampList(); render();
@@ -873,6 +820,7 @@ function renderCards(a, p) {
     '</div>';
   $('kpis').innerHTML = KGROUPS.map(gp => {
     const list = METRICS.filter(m => m[6] === gp[0]);
+    if (!list.length) return '';
     return '<div class="kgroup"><h4>' + gp[1] + '</h4><div class="kgrid' + (gp[0] === 'top' ? '' : ' six') + '">' + list.map(card).join('') + '</div></div>';
   }).join('') + targetCards();
 }
@@ -896,9 +844,11 @@ function targetCards() {
 }
 
 const STAGES_TOP = [['Impressions', 'Impressions'], ['Clicks', 'Clicks'], ['Installs', 'Installs']];
-const BRANCHES = [
-  ['Leads → Account Open', [['Leads', 'Leads'], ['Account Open', 'AO']], ['AO CAC', 'AO_CAC', 'Cost ÷ AO']]
-];
+function branches() {
+  const b = [['Leads → Account Open', [['Leads', 'Leads'], ['Account Open', 'AO']], ['AO CAC', 'AO_CAC', 'Cost ÷ AO']]];
+  if (ESIGN && !ESIGN.error) b.push(['E-KYC → E-Sign', (ESIGN.hasEkyc ? [['E-KYC', 'EKYC']] : []).concat([['E-Sign', 'ESign']]), ['E-Sign CAC', 'S_CAC', 'Cost ÷ E-Sign']]);
+  return b;
+}
 function renderFunnel(a, p) {
   const mode = state.funnelScale, ref = Math.max(a.Impressions || 0, p ? (p.Impressions || 0) : 0);
   const width = v => {
@@ -917,7 +867,7 @@ function renderFunnel(a, p) {
   };
   const cac = c => '<div class="fcac' + (state.focus === c[1] ? ' active' : '') + '" data-k="' + c[1] + '" title="' + c[2] + '"><span>' + c[0] + ' <span class="note" style="font-weight:500">(' + c[2] + ')</span></span><span>' + unit(a[c[1]]) + (p ? ' <span class="fvc">vs ' + unit(p[c[1]]) + '</span>' : '') + '</span></div>';
   let h = STAGES_TOP.map((s, i) => stage(s, i ? STAGES_TOP[i - 1] : null)).join('');
-  BRANCHES.forEach(b => {
+  branches().forEach(b => {
     h += '<div class="fbranch"><h5>' + b[0] + '</h5>' + b[1].map((s, i) => stage(s, i ? b[1][i - 1] : STAGES_TOP[2])).join('') + cac(b[2]) + '</div>';
   });
   $('funnel').innerHTML = h;
@@ -930,7 +880,7 @@ function renderFunnel(a, p) {
   });
 }
 
-/* line chart: blue = selected days, orange = comparison days lined up day 1 vs day 1 */
+/* line chart: blue = selected days, pink = comparison days lined up day 1 vs day 1 */
 function lineChart(key, canvasId, curDays, cmpDays, metricKey, f, clickable) {
   const def = mDef(metricKey), fmt = FMT[def[2]];
   const L = Math.max(curDays.length, cmpDays ? cmpDays.length : 0);
@@ -945,9 +895,9 @@ function lineChart(key, canvasId, curDays, cmpDays, metricKey, f, clickable) {
   }
   const dense = L > 45, showLabels = L <= 16;
   const ds = [{ label: 'Selected period', data: cd, borderColor: COLORS.cur, backgroundColor: COLORS.cur, borderWidth: 2.5, tension: 0.25, spanGaps: false,
-    pointRadius: dense ? 0 : 4, pointHoverRadius: 6, pointBackgroundColor: COLORS.cur }];
+    pointStyle: 'rect', pointRadius: dense ? 0 : 4, pointHoverRadius: 6, pointBackgroundColor: COLORS.cur, pointBorderColor: COLORS.curEdge, pointBorderWidth: 1 }];
   if (cmpDays) ds.push({ label: 'Comparison period', data: pd, borderColor: COLORS.cmp, backgroundColor: COLORS.cmp, borderWidth: 2.5, tension: 0.25, spanGaps: false,
-    pointRadius: dense ? 0 : 3.5, pointHoverRadius: 6, pointBackgroundColor: COLORS.cmp, borderDash: [] });
+    pointStyle: 'rect', pointRadius: dense ? 0 : 3.5, pointHoverRadius: 6, pointBackgroundColor: COLORS.cmp, pointBorderColor: COLORS.cmpEdge, pointBorderWidth: 1, borderDash: [] });
   killChart(key);
   charts[key] = new Chart($(canvasId), {
     type: 'line',
@@ -957,7 +907,7 @@ function lineChart(key, canvasId, curDays, cmpDays, metricKey, f, clickable) {
       interaction: { mode: 'index', intersect: false },
       layout: { padding: { top: 18, right: 14, bottom: cmpDays ? 14 : 0 } },
       plugins: {
-        legend: { display: !!cmpDays, position: 'top', labels: { boxWidth: 12, boxHeight: 12 } },
+        legend: { display: !!cmpDays, position: 'top', labels: { boxWidth: 12, boxHeight: 12, useBorderRadius: false } },
         valueLabels: showLabels ? { fmt: v => labelFor(def, v), offset: 8, below: 1, colors: [COLORS.curInk, COLORS.cmpInk] } : false,
         tooltip: { callbacks: {
           title: () => '',
@@ -1007,10 +957,9 @@ function renderDist(cur, cmp, f) {
     $('distNote').textContent = (cur[0] === cur[1] ? 'Showing the 7 days to ' + lblFull(cur[1]) + '. ' : '') + 'Click a bar to filter to that day.' + (cmp ? ' Comparison days are lined up day 1 vs day 1.' : '');
     var tipTitle = i => (cd[i] ? 'Selected ' + lblFull(cd[i]) : '') + (pd && pd[i] ? (cd[i] ? ' · ' : '') + 'Comparison ' + lblFull(pd[i]) : '');
   } else if (BDV[viewBy]) {
-    const V = BDV[viewBy], src = BD[viewBy] || { error: 'No ad-level data loaded.' }, FLD = V.field;
-    const chOK = !f.chans.size || f.chans.has(V.channel);
-    const take = rng => (src.rows || []).filter(r => inR(r.Day, rng) && (!f.camps.size || f.camps.has(r.Campaign)));
-    const cg = chOK ? groupBy(take(cur), FLD) : {}, pg = cmp && chOK ? groupBy(take(cmp), FLD) : {};
+    const V = BDV[viewBy], FLD = V.field;
+    const take = rng => utmPick(rng, f, V.chans);
+    const cg = groupBy(take(cur), FLD), pg = cmp ? groupBy(take(cmp), FLD) : {};
     const items = [...new Set(Object.keys(cg).concat(Object.keys(pg)))]
       .map(k => ({ k, a: agg(cg[k] || [])[mk], b: cmp ? agg(pg[k] || [])[mk] : null }))
       .filter(x => !bad(x.a) || !bad(x.b))
@@ -1018,13 +967,12 @@ function renderDist(cur, cmp, f) {
     keys = items.map(x => x.k); labels = keys.map(k => k.length > 34 ? k.slice(0, 33) + '…' : k);
     cv = items.map(x => bad(x.a) ? null : x.a); pv = items.map(x => bad(x.b) ? null : x.b);
     onPick = () => {};
-    $('distNote').textContent = src.error ? src.error
-      : !chOK ? V.channel + ' is not in the channel filter – add it to see ' + V.plural + '.'
-      : V.label + ' level (' + V.channel + ', tab "' + src.sheetName + '"): ' + keys.length + ' ' + V.plural + (f.camps.size ? ' in the selected campaigns' : '') +
-        '; scroll to see more.' + (V.src === 'MetaAd'
-          ? ' Meta campaigns only (channel taken from the Overall tab).'
-          : V.channel === 'Google' && gEstOn() ? ' Leads / AO here are estimates (campaign totals split across networks by share of installs).' : ' Leads / AO are not available at this level.') + (src.badDates ? ' ' + src.badDates + ' rows skipped (unreadable date).' : '') + bdCheckNote(src, take(cur), cmp ? take(cmp) : null);
-    var tipTitle = i => keys[i] + ' · ' + V.channel;
+    const blocked = V.chans && f.chans.size && !V.chans.some(c => f.chans.has(c));
+    $('distNote').textContent = UTM && UTM.error ? UTM.error
+      : blocked ? V.chans.join(' / ') + ' is not in the channel filter – add it to see ' + V.plural + '.'
+      : V.label + ' level' + (V.chans ? ' (' + V.chans.join(' / ') + ' only – Google has campaign level only)' : '') + ', counted from Leads Data / AO Data: ' + keys.length + ' ' + V.plural +
+        (f.camps.size ? ' in the selected campaigns' : '') + '; scroll to see more. These tabs have no cost, so only Leads, AO and Leads to AO % exist here.' + utmRecon(cur, f, V.chans);
+    var tipTitle = i => keys[i];
   } else {
     const isCamp = viewBy === 'campaign', key = isCamp ? 'Campaign' : 'Channel';
     const opts = isCamp ? { ignoreCamps: true } : { ignoreChannel: true };
@@ -1050,8 +998,8 @@ function renderDist(cur, cmp, f) {
   if (horizontal) { box.style.width = '100%'; box.style.height = Math.max(240, n * per + 50) + 'px'; }
   else { const w = n * (cmp ? 40 : 26) + 90; box.style.width = 'max(100%, ' + w + 'px)'; box.style.height = '300px'; }
   scroller.style.overflowX = horizontal ? 'hidden' : 'auto';
-  const ds = [{ label: 'Selected period', data: cv, backgroundColor: cv.map((_, i) => highlight(i) ? COLORS.cur : COLORS.curDim), borderRadius: 3, maxBarThickness: horizontal ? 14 : 18 }];
-  if (cmp) ds.push({ label: 'Comparison period', data: pv, backgroundColor: pv.map((_, i) => highlight(i) ? COLORS.cmp : COLORS.cmpDim), borderRadius: 3, maxBarThickness: horizontal ? 14 : 18 });
+  const ds = [{ label: 'Selected period', data: cv, backgroundColor: cv.map((_, i) => highlight(i) ? COLORS.cur : COLORS.curDim), borderColor: COLORS.curEdge, borderWidth: 1, borderRadius: 0, borderSkipped: false, maxBarThickness: horizontal ? 14 : 18 }];
+  if (cmp) ds.push({ label: 'Comparison period', data: pv, backgroundColor: pv.map((_, i) => highlight(i) ? COLORS.cmp : COLORS.cmpDim), borderColor: COLORS.cmpEdge, borderWidth: 1, borderRadius: 0, borderSkipped: false, maxBarThickness: horizontal ? 14 : 18 });
   killChart('dist');
   charts.dist = new Chart($('cD'), {
     type: 'bar',
@@ -1094,13 +1042,13 @@ function renderGauge(f, cur) {
   const k = pr ? dayN / dim : 1, Ue = U * k, Oe = O * k;
   const frac = Math.min(1, Math.max(0, (spent - Ue) / (Oe - Ue)));
   const status = spent < Ue ? 'under' : spent > Oe ? 'over' : 'ok';
-  const color = status === 'under' ? '#d98a00' : status === 'over' ? '#d12f2f' : '#0a8a53';
+  const color = status === 'under' ? '#f0b54a' : status === 'over' ? '#ff6b6b' : '#3fd18f';
   const sub = status === 'under' ? 'Below underspend limit by ' + money(Ue - spent) : status === 'over' ? 'Above overspend limit by ' + money(spent - Oe) : 'Within limits';
   const tag = pr ? '(pro-rated ' + dayN + '/' + dim + ' days)' : '(full month)';
   const fv = Math.max(frac, status === 'ok' ? 0.004 : 0);
   charts.gauge = new Chart($('cG'), {
     type: 'doughnut',
-    data: { labels: ['Spend position', 'Rest of range'], datasets: [{ data: [fv, 1 - fv], backgroundColor: [color, '#d9dde4'], borderWidth: 0 }] },
+    data: { labels: ['Spend position', 'Rest of range'], datasets: [{ data: [fv, 1 - fv], backgroundColor: [color, '#3a3f48'], borderColor: '#272a30', borderWidth: 1 }] },
     options: { responsive: true, maintainAspectRatio: false, rotation: -90, circumference: 180, cutout: '68%', animation: { duration: 200 },
       layout: { padding: { bottom: 58, left: 10, right: 10 } },
       plugins: { legend: { display: false }, tooltip: { enabled: false },
@@ -1111,27 +1059,21 @@ function renderGauge(f, cur) {
 }
 
 /* ---------- bottom table: Rows (higher level) › Breakdown (lower level) ---------- */
-const TLEVELS = [   // [key, label, ad-level only]
-  ['Campaign',  'Campaign', false],
-  ['Channel',   'Channel', false],
-  ['Group',     'Ad set (Meta only)', true],
-  ['Ad',        'Creative / Ad (Meta only)', true],
-  ['Platform',  'Platform (Meta: Facebook, Instagram …)', true],
-  ['Placement', 'Placement (Meta) / Network (Google)', true]
+const TLEVELS = [   // [key, label, from Leads Data / AO Data]
+  ['Campaign', 'Campaign', false],
+  ['Channel',  'Channel', false],
+  ['Ad',       'Creative / Ad (Meta · Leads & AO only)', true],
+  ['Medium',   'Medium: App Install / Direct (Leads & AO only)', true]
 ];
-const TSHORT = { Campaign: 'Campaign', Channel: 'Channel', Group: 'Ad set', Ad: 'Creative / Ad', Platform: 'Platform', Placement: 'Placement / Network' };
-/* which tab the table reads, from the two level choices:
-   Campaign / Channel only            -> Overall tabs (both channels, full funnel)
-   + Ad set or Ad                     -> "Ad Overall" (Meta only)
-   + Platform or Placement            -> "META Placements" + "GOOGLE Networks"
-   Ad set / Ad AND Platform / Placement -> "META Placements" (Meta only) */
+const TSHORT = { Campaign: 'Campaign', Channel: 'Channel', Ad: 'Creative / Ad', Medium: 'Medium' };
+/* which data the table reads, from the two level choices:
+   Campaign / Channel only -> "Overall" (+ E-KYC / E-Sign sheet): full funnel
+   any Creative / Medium   -> "Leads Data" + "AO Data": Leads, AO, Leads to AO % only (Creative = Meta only) */
 function tableSource(L1, L2) {
   const has = k => L1 === k || L2 === k;
-  const ad = has('Group') || has('Ad'), pl = has('Platform') || has('Placement');
-  if (ad && pl) return { mode: 'Meta', srcs: ['Meta'], chans: ['Meta'], label: 'META Placements (Meta: ad set / ad × platform / placement)' };
-  if (ad) return { mode: 'MetaAd', srcs: ['MetaAd'], chans: ['Meta'], label: 'Ad Overall (Meta: campaign / ad set / ad)' };
-  if (pl) return { mode: 'Pl', srcs: ['Meta', 'Google'], chans: ['Meta', 'Google'], label: 'META Placements (Meta) + GOOGLE Networks (Google)' };
-  return { mode: 'Overall', label: 'Overall tabs' };
+  if (has('Ad')) return { mode: 'UTM', chans: ['Meta'], label: 'Leads Data + AO Data (Meta creatives)' };
+  if (has('Medium')) return { mode: 'UTM', chans: null, label: 'Leads Data + AO Data' };
+  return { mode: 'Overall', label: 'Overall' + (ESIGN && !ESIGN.error ? ' + E-KYC / E-Sign sheet' : '') };
 }
 const tblOpen = new Set(); let tblAllOpen = true;
 let TBL_LAST = null;   // last rendered table (used by the CSV download)
@@ -1163,9 +1105,8 @@ function downloadTableCSV() {
   out.push(['Comparison period', T.cmp ? rangeLbl(T.cmp) : 'Off']);
   out.push(['Filters', fil.join(' | ')]);
   out.push(['Source', T.TS.label]);
-  const estOn = T.TS.mode === 'Pl' && gEstOn() && (!T.f.chans.size || T.f.chans.has('Google'));
-  if (estOn) out.push(['Note', 'Google Leads / AO by network are ESTIMATES (campaign-day totals from Overall split by share of installs); see the "Estimated" column']);
-  if (T.TS.mode === 'MetaAd' || T.TS.mode === 'Meta') out.push(['Note', 'Meta only: Google has no ad group / ad data']);
+  const estOn = false;
+  if (T.TS.mode === 'UTM') out.push(['Note', 'Counted from Leads Data / AO Data: only Leads, AO and Leads to AO % exist at this level' + (T.TS.chans ? '; Meta only (Google has campaign level only)' : '')]);
   out.push(['Sorted by', (T.sk === 'Name' ? L1n : T.sk === 'Channel' ? 'Channel' : (mDef(T.sk) || [T.sk])[0]) + (T.sd < 0 ? ' (high to low)' : ' (low to high)')]);
   out.push(['Downloaded', new Date().toLocaleString('en-IN', { timeZone: SHEET_TZ }) + ' IST']);
   out.push([]);
@@ -1214,9 +1155,9 @@ function fillLevelSelects() {
 function renderTable(cur, cmp, f) {
   const L1 = $('tLvl1').value || 'Campaign', L2 = $('tLvl2').value === 'none' ? null : $('tLvl2').value;
   const TS = tableSource(L1, L2), adLevel = TS.mode !== 'Overall';
-  const getRows = rng => adLevel ? detailPick(rng, f, TS.srcs) : pick(rng, f);
+  const getRows = rng => adLevel ? utmPick(rng, f, TS.chans) : pick(rng, f);
   const curRows = getRows(cur), cmpRows = cmp ? getRows(cmp) : null;
-  const MET = metricsFor(TS.mode, f);
+  const MET = metricsFor(TS.mode);
   const COLS = [[TSHORT[L1] + (L2 ? ' › ' + TSHORT[L2] : ''), 'Name', null], ['Channel', null, null]].concat(MET.map(m => [m[0], m[1], m[2]]));
   const sk = MET.some(m => m[1] === state.sortKey) || state.sortKey === 'Name' || state.sortKey === 'Channel' ? state.sortKey : 'Spend', sd = state.sortDir;
   const build = (cRows, pRows, key) => {
@@ -1236,8 +1177,7 @@ function renderTable(cur, cmp, f) {
   if (L2) parents.forEach(p => { p.kids = build(p.cr, cmpRows ? p.pr : null, L2); });
   const tot = agg(curRows), ptot = cmp ? agg(cmpRows) : null;
   const cell = (c, a, b, ea, eb) => {
-    const e = EST_KEYS.includes(c[1]), ca = e && ea && !bad(a[c[1]]) ? ' est' : '', cb = e && eb && b && !bad(b[c[1]]) ? ' est' : '';
-    return '<td><div class="c1' + ca + '">' + FMT[c[2]](a[c[1]]) + '</div>' + (b ? '<div class="c2' + cb + '">' + FMT[c[2]](b[c[1]]) + '</div>' : '') + '</td>';
+    return '<td><div class="c1">' + FMT[c[2]](a[c[1]]) + '</div>' + (b ? '<div class="c2">' + FMT[c[2]](b[c[1]]) + '</div>' : '') + '</td>';
   };
   const isOpen = k => tblAllOpen ? !tblOpen.has(k) : tblOpen.has(k);   // tblOpen holds the exceptions
   let h = '<thead><tr>' + COLS.map(c => { const k = c[1] || c[0]; return '<th data-k="' + k + '" class="' + (k === sk ? 'sorted' : '') + '">' + c[0] + (k === sk ? (sd < 0 ? ' ▼' : ' ▲') : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
@@ -1259,48 +1199,24 @@ function renderTable(cur, cmp, f) {
   $('tbl').classList.toggle('cmpmode', !!cmp);
   $('tblTitle').textContent = TSHORT[L1] + (L2 ? ' › ' + TSHORT[L2] : '') + ' table';
   $('tExpand').classList.toggle('hide', !L2); $('tCollapse').classList.toggle('hide', !L2);
-  $('gEst').closest('label').classList.toggle('hide', TS.mode !== 'Pl');   // Google estimates only apply to the Placement / Network views
 
   /* where the numbers come from */
   const srcEl = $('tblSrc');
   if (adLevel) {
-    const inCh = ch => !f.chans.size || f.chans.has(ch);
-    const shown = TS.chans.filter(inCh), parts = [], warn = [];
-    const ovr = shown.length ? agg(pick(cur, { chans: new Set(shown), camps: f.camps })) : agg([]);
-    const chTxt = shown.join(' + ');
-    const diff = (a, b, fm) => Math.abs(a - b) > (fm === num ? 0.5 : 1) ? ' (difference ' + (a > b ? '+' : '−') + (fm || money)(Math.abs(a - b)) + ')' : ' ✓';
-    TS.srcs.forEach(k => { const d = DETAIL[k]; if (d && d.error) warn.push(({ MetaAd: 'Ad Overall', Meta: 'META Placements', Google: 'GOOGLE Networks' })[k] + ': ' + d.error); });
-    if (TS.mode === 'MetaAd') {
-      const A = DETAIL.MetaAd;
-      parts.push('<b>Meta ad-level data</b> from “' + esc((A && A.sheetName) || 'Ad Overall') + '” (campaign › ad set › ad). Google is left out: Google has no ad group / ad data.');
-      if (A && !A.error) {
-        const miss = [['installs', 'Installs'], ['leads', 'Leads'], ['ao', 'AO'], ['v3', '3s Video Views'], ['v15', '15s Video Views']].filter(x => !A.has[x[0]]).map(x => x[1]);
-        if (miss.length) parts.push('“' + esc(A.sheetName) + '” has no ' + miss.join(' / ') + ' column (shown as “—”).');
-      }
-      if (shown.length && A && !A.error) parts.push('Check vs Overall (Meta, same filters): Cost ' + money(tot.Spend) + ' vs ' + money(ovr.Spend) + diff(tot.Spend, ovr.Spend) +
-        ' · Installs ' + num(tot.Installs) + ' vs ' + num(ovr.Installs) + diff(tot.Installs, ovr.Installs, num) +
-        ' · Leads ' + num(tot.Leads) + ' vs ' + num(ovr.Leads) + diff(tot.Leads, ovr.Leads, num) + ' · AO ' + num(tot.AO) + ' vs ' + num(ovr.AO) + diff(tot.AO, ovr.AO, num) + '.');
-      else if (!shown.length) warn.push('Meta is not ticked in Channels, so this table is empty – ad set / ad level exists for Meta only.');
-    } else if (TS.mode === 'Meta') {
-      const P = DETAIL.Meta;
-      parts.push('<b>Meta ad-level data</b> from “' + esc((P && P.sheetName) || 'META Placements') + '” (ad set / ad × platform / placement). Google is left out: Google has no ad group / ad data. Leads / AO are hidden – this tab doesn’t have them (use Campaign › Ad set for Leads / AO).');
-      if (P && !P.error && (!P.has.group || !P.has.ad)) warn.push('“' + P.sheetName + '” has no ' + [!P.has.group && 'ad set', !P.has.ad && 'ad'].filter(Boolean).join(' / ') + ' column, so those rows show as “(not set)”.');
-      if (shown.length) parts.push('Cost here ' + money(tot.Spend) + ' vs Overall (Meta, same filters) ' + money(ovr.Spend) + diff(tot.Spend, ovr.Spend) + '.');
-      else warn.push('Meta is not ticked in Channels, so this table is empty – ad set / ad level exists for Meta only.');
-    } else {
-      const est = gEstOn() && inCh('Google');
-      parts.push('<b>Ad-level data</b> from “' + esc((DETAIL.Meta && DETAIL.Meta.sheetName) || 'META Placements') + '” (Meta) and “' + esc((DETAIL.Google && DETAIL.Google.sheetName) || 'GOOGLE Networks') + '” (Google). ' +
-        (est ? 'Leads / AO: Meta placements show “—” (not in the tab); Google networks show estimates.' : 'Leads / AO are hidden – these tabs don’t have them.'));
-      ['Meta', 'Google'].forEach(ch => { const d = DETAIL[ch]; if (d && !d.error && inCh(ch) && !d.has.installs) parts.push(ch + ' tab has no Installs column (shown as “—”).'); });
-      if (est) parts.push('<i>Google Leads / AO marked <b>est.</b> are estimates</i>: each campaign-day’s real total from Overall is split across its networks by share of installs (or clicks / cost if a day has no installs). Campaign totals stay exact; the split is a guess, not reported data. All dates: ' + num(GEST.Leads.allocated) + ' of ' + num(GEST.Leads.overall) + ' Overall Google Leads and ' + num(GEST.AO.allocated) + ' of ' + num(GEST.AO.overall) + ' AOs could be split' +
-        (GEST.unmatched ? '; ' + GEST.unmatched + ' Google campaign-day(s) in “' + esc(DETAIL.Google.sheetName) + '” have no matching campaign in Overall, so get no estimate (e.g. ' + GEST.unmatchedSamples.map(esc).join('; ') + ')' : '') + '.');
-      if (shown.length) parts.push('Cost here ' + money(tot.Spend) + ' vs Overall (' + chTxt + ', same filters) ' + money(ovr.Spend) + diff(tot.Spend, ovr.Spend) + (Math.abs(tot.Spend - ovr.Spend) > 1 ? ': the Adveronix tabs and the Overall tab come from different exports.' : '.'));
+    const parts = [], warn = [];
+    if (UTM && UTM.error) warn.push(UTM.error);
+    else {
+      parts.push('<b>Counted from “' + esc((UTM.Leads && UTM.Leads.sheetName) || 'Leads Data') + '” + “' + esc((UTM.AO && UTM.AO.sheetName) || 'AO Data') + '”</b> (one row = one lead / AO). These tabs have no cost, impressions or installs, so only Leads, AO and Leads to AO % are shown.' +
+        (TS.chans ? ' Creatives exist for Meta only – Google has campaign level only.' : ''));
+      ['Leads', 'AO'].forEach(k => { if (UTM[k] && UTM[k].error) warn.push((k === 'AO' ? 'AO Data' : 'Leads Data') + ': ' + UTM[k].error); });
+      const rc = utmRecon(cur, f, TS.chans);
+      if (rc) parts.push(rc.trim()); else warn.push('Meta is not ticked in Channels, so this table is empty – creatives exist for Meta only.');
     }
     srcEl.innerHTML = parts.join(' ') + (warn.length ? '<br><b style="color:var(--neg)">' + warn.map(esc).join(' · ') + '</b>' : '');
     srcEl.classList.remove('hide');
   } else srcEl.classList.add('hide');
 
-  $('tblNote').innerHTML = (cmp ? '<span style="color:#0f6fd6;font-weight:700">Blue = selected period</span> · <span style="color:var(--cmp-ink);font-weight:700">Orange = comparison period</span>. ' : '') +
+  $('tblNote').innerHTML = (cmp ? '<span style="color:var(--cur-ink);font-weight:700">Blue = selected period</span> · <span style="color:var(--cmp-ink);font-weight:700">Pink = comparison period</span>. ' : '') +
     'Click a column to sort' + (L2 ? ', ▸ / ▾ to open or close a group' : '') + '. Click a campaign or channel row to add or remove it from the selection. Scroll sideways for more columns.';
   $('tbl').querySelectorAll('th[data-k]').forEach(th => th.onclick = () => {
     const k = th.dataset.k; if (state.sortKey === k) state.sortDir *= -1; else { state.sortKey = k; state.sortDir = (k === 'Name' || k === 'Channel') ? 1 : -1; }
@@ -1317,31 +1233,23 @@ function renderTable(cur, cmp, f) {
   });
 }
 
-function adNote() {
-  const A = DETAIL.MetaAd, P = DETAIL.Meta, G = DETAIL.Google;
-  const st = (d, what) => !d ? what + ': not loaded' : d.error ? what + ': <b>' + esc(d.error) + '</b>' : what + ' “' + esc(d.sheetName) + '” (' + num(d.rows.length) + ' rows)';
-  let t = '<b>Ad-level sources.</b> ' + [st(A, 'Meta campaign / ad set / ad'), st(P, 'Meta platform / placement'), st(G, 'Google network')].join(' · ') + '. Google has no ad group / ad data. KPI cards, funnel, charts and the Campaign table always use the Overall tabs.';
-  const S = ADPREP;
-  if (S) {
-    const oc = Object.keys(S.otherCh).map(k => esc(k) + ' ' + num(S.otherCh[k])).join(', ');
-    t += ' “' + esc(A.sheetName) + '” has no Channel column, so each campaign’s channel comes from the Overall tab: ' + num(S.meta) + ' Meta rows used' +
-      (S.guessed ? ' (' + num(S.guessed) + ' from campaigns not in Overall, kept as Meta because they have an ad set)' : '') +
-      (S.other ? '; ' + num(S.other) + ' rows of other channels left out (' + oc + '; cost ' + money(S.otherSpend) + ', leads ' + num(S.otherLeads) + ')' : '') +
-      (S.unknownIn ? '; <b>' + num(S.unknownIn) + ' rows in the dashboard’s date range are from campaigns not in Overall and have no ad set, so they were left out</b> (cost ' + money(S.unknownInSpend) + ', leads ' + num(S.unknownInLeads) + '; e.g. ' + S.unknownSamples.map(esc).join('; ') + ')' : '') +
-      (S.unknown - S.unknownIn > 0 ? '; ' + num(S.unknown - S.unknownIn) + ' older rows outside the date range from campaigns not in Overall were left out' : '') + '.';
-    const c = A.check;
-    if (c) {
-      const left = [];
-      if (c.ignoredRows) left.push('ignored campaigns ' + num(c.ignoredRows) + ' rows (' + money(c.spendIgnored) + ')');
-      if (c.noDayRows) left.push('no date ' + num(c.noDayRows) + ' rows (' + money(c.spendNoDay) + ')');
-      if (c.noCampaignRows) left.push('no campaign ' + num(c.noCampaignRows) + ' rows (' + money(c.spendNoCampaign) + ')');
-      if (c.oldRows) left.push('before AD_LEVEL_SINCE ' + num(c.oldRows) + ' rows');
-      if (c.zeroRows) left.push('all-zero ' + num(c.zeroRows) + ' rows');
-      t += ' Whole “' + esc(A.sheetName) + '” tab: cost ' + money(c.spendTab) + ', leads ' + num(c.leadsTab) + ', AO ' + num(c.aoTab) + (left.length ? '; skipped by the web app: ' + left.join(', ') : '') + '.';
-    }
-    if (A.badDates) t += ' ' + num(A.badDates) + ' rows had an unreadable Day.';
-  }
-  return t + '<br>';
+function srcNote() {
+  let t = '';
+  const E = ESIGN;
+  t += '<b>E-KYC / E-Sign.</b> ' + (!E ? 'not loaded.' : E.error ? '<b>' + esc(E.error) + '</b>' :
+    'From “' + esc(E.sheetName) + '” of the E-KYC / E-Sign sheet: only ' + (E.hasEkyc ? 'E-KYC and ' : '') + 'E-Sign are used, matched by Day + Channel + Campaign (' + num(E.matched) + ' campaign-days matched' +
+    (E.added ? ', ' + num(E.added) + ' with no row in Overall kept with ₹0 cost' : '') + '). ' + (E.hasEkyc ? '' : 'No E-KYC column, so E-KYC metrics are hidden. ') +
+    (E.outOfRange ? '<b>' + num(E.outOfRange) + ' campaign-days outside the Overall dates were left out</b> (e.g. ' + E.outSamples.map(esc).join('; ') + '). ' : '') +
+    (E.ignored ? num(E.ignored) + ' E-Signs of ignored campaigns left out. ' : '') + (E.dups ? E.dups + ' repeated Day + Channel + Campaign rows were added together. ' : '')) + '<br>';
+  const U = UTM;
+  t += '<b>Leads Data / AO Data.</b> ' + (!U ? 'not loaded.' : U.error ? '<b>' + esc(U.error) + '</b>' : ['Leads', 'AO'].map(k => {
+    const d = U[k]; if (!d) return '';
+    if (d.error) return (k === 'AO' ? 'AO Data' : 'Leads Data') + ': <b>' + esc(d.error) + '</b>';
+    const c = d.check || {};
+    return '“' + esc(d.sheetName) + '”: ' + num(c.rowsRead) + ' rows, ' + num(c.counted) + ' counted' + (d.has && d.has.count ? ' (Count column)' : ' (1 per row)') +
+      (c.ignored ? ', ' + num(c.ignored) + ' of ignored campaigns left out' : '') + (c.noDay ? ', <b>' + num(c.noDay) + ' with an unreadable date left out</b> (e.g. ' + (c.noDaySamples || []).map(x => '“' + esc(x) + '”').join(', ') + ')' : '');
+  }).filter(Boolean).join(' · ') + '. Used for the Creative / Ad (Meta) and Medium views only; KPI cards, funnel and charts use Overall.') + '<br>';
+  return t;
 }
 function renderNotes() {
   const M = META, T = M.totals, nn = M.nonNumeric;
@@ -1355,17 +1263,17 @@ function renderNotes() {
   if (M.skippedDate) issues.push(M.skippedDate + ' row(s) with numbers were skipped because the Day could not be read as a date (e.g. ' + M.skippedSamples.map(x => '“' + esc(x) + '”').join(', ') + '). They are NOT in any figure.');
   if (M.dateOrder.dmy && M.dateOrder.mdy) issues.push('Text dates appear in both DD/MM and MM/DD order. Read as ' + (M.dateOrder.order === 'DMY' ? 'DD/MM/YYYY' : 'MM/DD/YYYY') + '; please make the Day column consistent.');
   const ch = Object.keys(M.byChannel).sort((a, b) => M.byChannel[b] - M.byChannel[a]).map(k => esc(k) + ' ' + money(M.byChannel[k])).join(' · ');
-  const formulas = ALL_METRICS.filter(m => m[2] === 'rate' || m[2] === 'unit').map(m => esc(m[0]) + ' = ' + esc(m[4]) + (m[2] === 'rate' && RATIO_DISPLAY === 'percent' ? ' × 100' : '') + (m[5] === 'metaOnly' ? ' (shown when only Meta is selected)' : '')).join(' · ');
+  const formulas = ALL_METRICS.filter(m => m[2] === 'rate' || m[2] === 'unit').map(m => esc(m[0]) + ' = ' + esc(m[4]) + (m[2] === 'rate' && RATIO_DISPLAY === 'percent' ? ' × 100' : '') + (m[5] === 'needMeta' ? ' (shown when Meta is selected)' : '')).join(' · ');
   $('notesBody').innerHTML =
     '<b>Source.</b> ' + esc(M.srcName) + ' · ' + num(M.rows) + ' rows · ' + num(M.campaigns) + ' campaigns · ' + lblFull(M.dateMin) + ' to ' + lblFull(M.dateMax) + '. All rows in the tab are read, whatever filter view is applied in Google Sheets. Dates are read in India time (IST).<br>' +
-    adNote() + '<b>Columns used.</b> Overall tab of the MAIN leads sheet: Day, Campaign Name, Channel, Impressions, Clicks, Amount Spent (= Cost), Installs, Leads, Account Open. Other columns (e.g. Traded AO) are not used.<br>' +
-    '<b>Direct channel.</b> Direct = people who saw the ads but came to the platform directly. It has no spend of its own, and its Installs, Leads and Account Opens are included in “All channels” totals and blended CPI / CPL / CACs (total cost ÷ total conversions). Tick only Google or Meta to see them on their own.<br>' +
+    srcNote() + '<b>Columns used.</b> “Overall”: Day, Campaign Name, Channel, Impressions, Clicks, Amount Spent (= Cost), Installs, Leads, Account Open (Traded AO is not used). E-KYC / E-Sign sheet: E-KYC, E-Sign. Leads Data / AO Data: date, utm_source (channel), utm_campaign (campaign), utm_content (creative), utm_medium (App Install / Direct).<br>' +
+    '<b>Direct channel.</b> Direct = people who saw the ads but came to the platform directly. It has no spend of its own, and its conversions are counted only when Direct is ticked. By default only Google + Meta are ticked, so totals match the tracker’s “Total” rows.<br>' +
     '<b>Formulas.</b> ' + formulas + '. Every ratio is recalculated from the summed raw fields for the selected range (never an average of daily ratios). A zero denominator shows “—”.<br>' +
-    '<b>Comparison.</b> Off by default. When on, the comparison period is either the previous period of the same length or a custom range. Blue = selected period, orange = comparison period. % change = current ÷ previous − 1 for every metric (green = better, so a lower cost metric shows green). Trend lines and daily bars line the two periods up day 1 vs day 1. The month-to-date chart always compares with the same days of the previous month.<br>' +
-    '<b>Sheet totals (all rows).</b> Cost ' + money(T.Spend) + ' · Impressions ' + num(T.Impressions) + ' · Clicks ' + num(T.Clicks) + ' · Installs ' + num(T.Installs) + ' · Leads ' + num(T.Leads) + ' · Account Open ' + num(T.AO) + '.<br>' +
+    '<b>Comparison.</b> Off by default. When on, the comparison period is either the previous period of the same length or a custom range. Blue = selected period, pink = comparison period. % change = current ÷ previous − 1 for every metric (green = better, so a lower cost metric shows green). Trend lines and daily bars line the two periods up day 1 vs day 1. The month-to-date chart always compares with the same days of the previous month.<br>' +
+    '<b>Sheet totals (all rows).</b> Cost ' + money(T.Spend) + ' · Impressions ' + num(T.Impressions) + ' · Clicks ' + num(T.Clicks) + ' · Installs ' + num(T.Installs) + ' · Leads ' + num(T.Leads) + ' · Account Open ' + num(T.AO) + (ESIGN && !ESIGN.error ? (ESIGN.hasEkyc ? ' · E-KYC ' + num(T.EKYC) : '') + ' · E-Sign ' + num(T.ESign) : '') + '.<br>' +
     '<b>Cost by channel.</b> ' + ch + '.<br>' +
-    '<b>Rows by month (for reconciliation with the sheet).</b><div class="tw" style="max-height:none;margin:4px 0 8px"><table style="width:auto"><thead><tr><th>Month</th><th>Days</th><th>Rows</th><th>Cost</th><th>Installs</th><th>Leads</th><th>AO</th></tr></thead><tbody>' +
-      Object.keys(M.byMonth).sort().map(k => { const b = M.byMonth[k]; return '<tr><td>' + MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + '</td><td>' + b.days.size + '</td><td>' + num(b.rows) + '</td><td>' + money(b.Spend) + '</td><td>' + num(b.Installs) + '</td><td>' + num(b.Leads || 0) + '</td><td>' + num(b.AO || 0) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<b>Rows by month (for reconciliation with the sheet).</b><div class="tw" style="max-height:none;margin:4px 0 8px"><table style="width:auto"><thead><tr><th>Month</th><th>Days</th><th>Rows</th><th>Cost</th><th>Installs</th><th>Leads</th><th>AO</th><th>E-KYC</th><th>E-Sign</th></tr></thead><tbody>' +
+      Object.keys(M.byMonth).sort().map(k => { const b = M.byMonth[k]; return '<tr><td>' + MON[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + '</td><td>' + b.days.size + '</td><td>' + num(b.rows) + '</td><td>' + money(b.Spend) + '</td><td>' + num(b.Installs) + '</td><td>' + num(b.Leads || 0) + '</td><td>' + num(b.AO || 0) + '</td><td>' + num(b.EKYC || 0) + '</td><td>' + num(b.ESign || 0) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
     '<b>Data-quality flags (nothing was corrected silently):</b>' + (issues.length ? '<ul><li>' + issues.join('</li><li>') + '</li></ul>' : ' none found.<br>');
 }
 function renderWarn() {
@@ -1376,9 +1284,20 @@ function renderWarn() {
   if (!TARGETS) w.push('<b>Target cards not loaded</b>: the web app does not send the “T vs A” targets yet – paste the new Code.gs and deploy a new version.');
   else if (TARGETS.error) w.push('<b>Target cards:</b> ' + esc(TARGETS.error));
   else if (TARGETS.bad && TARGETS.bad.length) w.push('<b>Target cells that are not numbers</b> (shown as “—”): ' + TARGETS.bad.map(esc).join(', ') + ' in “' + esc(TARGETS.sheetName) + '”.');
-  const adErr = [['MetaAd', 'Ad Overall'], ['Meta', 'META Placements'], ['Google', 'GOOGLE Networks']].filter(x => DETAIL[x[0]] && DETAIL[x[0]].error).map(x => x[1] + ': ' + esc(DETAIL[x[0]].error));
-  if (adErr.length) w.push('<b>Ad-level data not loaded</b> (only the ad set / ad / placement / network views are affected): ' + adErr.join(' · '));
-  if (ADPREP && ADPREP.unknownIn) w.push('<b>' + num(ADPREP.unknownIn) + ' “Ad Overall” rows in the date range are from campaigns not found in the Overall tab</b> (cost ' + money(ADPREP.unknownInSpend) + ', leads ' + num(ADPREP.unknownInLeads) + ', e.g. ' + ADPREP.unknownSamples.map(esc).join('; ') + ') and are not in the ad set / ad views. Check the campaign names match.');
+  const E = ESIGN;
+  if (E && E.error) w.push('<b>E-Sign data not loaded</b> (E-KYC / E-Sign cards hidden): ' + esc(E.error));
+  else if (E) {
+    if (E.outOfRange) w.push('<b>' + num(E.outOfRange) + ' E-Sign campaign-day(s) are outside the Overall dates</b> and are not counted (e.g. ' + E.outSamples.map(esc).join('; ') + '). Check the Day column of the E-Sign sheet.');
+    if (E.skippedDate) w.push('<b>' + num(E.skippedDate) + ' row(s) in the E-Sign sheet have an unreadable Day</b> (e.g. ' + E.skippedSamples.map(x => '“' + esc(x) + '”').join(', ') + ') and are not counted.');
+    if (E.nonNumeric) w.push('<b>' + num(E.nonNumeric) + ' E-KYC / E-Sign cell(s) are not numbers</b> (e.g. ' + E.nonNumericSamples.map(x => '“' + esc(x) + '”').join(', ') + ') and were counted as 0.');
+  }
+  const U = UTM;
+  if (U && U.error) w.push('<b>Leads Data / AO Data not loaded</b> (only the Creative / Medium views are affected): ' + esc(U.error));
+  else if (U) ['Leads', 'AO'].forEach(k => {
+    const d = U[k], nm = k === 'AO' ? 'AO Data' : 'Leads Data';
+    if (d && d.error) w.push('<b>' + nm + ':</b> ' + esc(d.error));
+    else if (d && d.check && d.check.noDay) w.push('<b>' + num(d.check.noDay) + ' row(s) in “' + esc(d.sheetName) + '” have an unreadable date</b> and are not in the Creative / Medium views (e.g. ' + (d.check.noDaySamples || []).map(x => '“' + esc(x) + '”').join(', ') + ').');
+  });
   const el = $('dqwarn'); el.innerHTML = w.join('<br>'); el.classList.toggle('hide', !w.length);
 }
 
@@ -1399,7 +1318,7 @@ function installModel(model, srcName, keep) {
   if (!keep) {
     $('fromA').value = $('toA').value = MAXD; $('fromB').value = $('toB').value = addDays(MAXD, -1);
     $('period').value = DEFAULT_PERIOD; $('cmpOn').checked = false; $('cmpMode').value = 'prev';
-    state.chans.clear(); state.camps.clear(); state.focus = null; state.sortKey = 'Spend'; state.sortDir = -1; $('viewBy').value = 'campaign';
+    state.chans = new Set(DEFAULT_CHANNELS.filter(c => chans.includes(c))); state.camps.clear(); state.focus = null; state.sortKey = 'Spend'; state.sortDir = -1; $('viewBy').value = 'campaign';
   }
   pruneCamps(); refreshMetrics(); if (!keep) $('distMetric').value = 'Spend';
   renderChanList(); renderCampList(); syncRangeInputs(); renderNotes(); renderWarn(); render();
@@ -1429,9 +1348,9 @@ async function loadSharedData() {
     const src = 'Google Sheets (' + (data.sheetName || 'sheet') + ')';
     const model = ingest({ headers: data.headers, rows: data.rows }, src);
     TARGETS = data.targets || null;
-    BD = parseBreakdowns(data.breakdowns);
-    prepAdLevel(model.rows);
-    allocGoogleEst(model.rows);
+    IGNORED = new Set((data.ignored || []).map(x => String(x).toLowerCase().trim()));
+    mergeEsign(model, data.esign);
+    parseUTM(data.utm, model.rows);
     installModel(model, src, CD.length > 0);
     const stamp = data.updatedAt ? new Date(data.updatedAt).toLocaleString() : new Date().toLocaleString();
     showMsg('ok', '<b>Data loaded.</b> ' + num(model.meta.rows) + ' rows · ' + num(model.meta.campaigns) + ' campaigns · ' + lblFull(model.meta.dateMin) + ' to ' + lblFull(model.meta.dateMax) + '. Last fetched: ' + esc(stamp) + '. Click “Refresh data” after the sheet changes.');
@@ -1476,8 +1395,6 @@ async function loadSharedData() {
   const onLim = () => { try { localStorage.setItem('vt_under_v1', $('limUnder').value); localStorage.setItem('vt_over_v1', $('limOver').value); localStorage.setItem('vt_prorate_v1', $('prorate').checked ? '1' : '0'); } catch (e) {} if (CD.length) renderGauge(F(), currentRange()); };
   $('limUnder').oninput = $('limOver').oninput = $('prorate').onchange = onLim;
   fillLevelSelects();
-  $('gEst').checked = GOOGLE_EST_DEFAULT;
-  $('gEst').onchange = () => { applyGoogleEst(); refreshMetrics(); if (CD.length) render(); };
   $('tLvl1').onchange = () => { fillLevelSelects(); tblOpen.clear(); tblAllOpen = true; if (CD.length) render(); };
   $('tLvl2').onchange = () => { tblOpen.clear(); tblAllOpen = true; if (CD.length) render(); };
   $('tCsv').onclick = downloadTableCSV;
